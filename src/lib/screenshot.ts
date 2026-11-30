@@ -1,4 +1,5 @@
 import { IMAGE_MIME_TYPES } from "./constants"
+import { nextScrollDelta, toDevice, visibleSlice, type Rect } from "./element-geometry"
 import { t } from "./i18n"
 import { getDrawingArea } from "./resize"
 import type { ImageFormat } from "./types"
@@ -730,5 +731,338 @@ export async function captureFullPage(
       scrollY,
       scrollerTop: scroller?.scrollTop ?? 0
     })
+  }
+}
+
+/** ユーザーが選んだ要素に付ける目印。撮影の対象を特定する。 */
+export const ELEMENT_ATTR = "data-wvr-element-target"
+
+interface ElementMetrics {
+  dpr: number
+  exactViewportWidth: number
+  scrollX: number
+  scrollY: number
+  /** 要素の大きさ（CSS px）。 */
+  width: number
+  height: number
+  /** 要素か祖先が position: fixed で、window をスクロールしても動かない。 */
+  inFixed: boolean
+}
+
+interface ElementView extends Rect {
+  viewWidth: number
+  viewHeight: number
+}
+
+/**
+ * 目印の付いた要素を測る。あわせて、要素を見せるためにスクロールする前の位置を
+ * isolated world の window に控える（祖先のスクロール要素も含め、撮影後に戻すため）。
+ */
+async function measureElement(tabId: number): Promise<ElementMetrics | null> {
+  const [{ result }] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: (elementAttr: string) => {
+      const el = document.querySelector(`[${elementAttr}]`)
+      if (!el) return null
+      const saved: [Element, number, number][] = []
+      let inFixed = false
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        if (node.scrollTop !== 0 || node.scrollLeft !== 0) {
+          saved.push([node, node.scrollTop, node.scrollLeft])
+        }
+        if (window.getComputedStyle(node).position === "fixed") inFixed = true
+      }
+      const state = window as unknown as { __wvrElementScroll?: unknown }
+      state.__wvrElementScroll = saved
+
+      // メディアクエリの判定は丸められないので、二分探索で小数まで測る
+      let low = 0
+      let high = window.innerWidth + 2
+      for (let i = 0; i < 24; i++) {
+        const middle = (low + high) / 2
+        if (window.matchMedia(`(min-width: ${middle}px)`).matches) low = middle
+        else high = middle
+      }
+      const rect = el.getBoundingClientRect()
+      return {
+        dpr: window.devicePixelRatio || 1,
+        exactViewportWidth: low,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+        width: rect.width,
+        height: rect.height,
+        inFixed
+      }
+    },
+    args: [ELEMENT_ATTR]
+  })
+  return result ?? null
+}
+
+/**
+ * 要素の外にある fixed / sticky を隠す（ヘッダーやバナーが要素に重ならないよう、1 枚目から）。
+ * 要素を含む祖先は隠さない。要素の中の sticky（表の見出しなど）は hideInside のときだけ隠す
+ * （1 枚目にだけ写し、つないだ画像に何度も出ないようにする）。
+ */
+async function hideAroundElement(tabId: number, hideInside: boolean): Promise<void> {
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    func: (attr: string, elementAttr: string, inside: boolean) => {
+      document.querySelectorAll<HTMLElement>(`[${attr}]`).forEach((el) => {
+        el.removeAttribute(attr)
+      })
+      const target = document.querySelector(`[${elementAttr}]`)
+      document.querySelectorAll<HTMLElement>("*").forEach((el) => {
+        if (target && el.contains(target)) return
+        if (target && target.contains(el) && !inside) return
+        const position = window.getComputedStyle(el).position
+        if (position === "fixed" || position === "sticky") el.setAttribute(attr, "1")
+      })
+    },
+    args: [HIDDEN_ATTR, ELEMENT_ATTR, hideInside]
+  })
+}
+
+/**
+ * 要素を撮る位置へスクロールし、その時点の要素の矩形とビューポートの大きさを返す。
+ * - 1 枚目（delta が null）: 要素が全部見えていればそのまま。見えていなければ scrollIntoView で見せる
+ *   （祖先のスクロール要素も動く）
+ * - 2 枚目から: window を scrollBy(delta) で送る
+ */
+async function positionElement(
+  tabId: number,
+  delta: number | null
+): Promise<ElementView | null> {
+  const [{ result }] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: (elementAttr: string, scrollDelta: number | null) => {
+      const el = document.querySelector(`[${elementAttr}]`)
+      if (!el) return null
+      // 送り幅と同じく、innerHeight は切り上がることがあり横スクロールバーも含むので、本文の高さを切り捨てる
+      const viewHeight = () =>
+        Math.floor(window.visualViewport?.height ?? window.innerHeight)
+      const viewWidth = () =>
+        Math.min(document.documentElement.clientWidth, window.innerWidth)
+      if (scrollDelta === null) {
+        const rect = el.getBoundingClientRect()
+        const visible =
+          rect.top >= 0 &&
+          rect.left >= 0 &&
+          rect.bottom <= viewHeight() &&
+          rect.right <= viewWidth()
+        if (!visible) {
+          el.scrollIntoView({
+            block: rect.height <= viewHeight() ? "nearest" : "start",
+            inline: "nearest",
+            behavior: "instant"
+          })
+        }
+      } else {
+        window.scrollBy({ left: 0, top: scrollDelta, behavior: "instant" })
+      }
+      const rect = el.getBoundingClientRect()
+      return {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        viewWidth: viewWidth(),
+        viewHeight: viewHeight()
+      }
+    },
+    args: [ELEMENT_ATTR, delta]
+  })
+  return result ?? null
+}
+
+/** captureElement で行った変更（目印・非表示・スクロール位置）を元に戻す。 */
+async function restoreAfterElementCapture(
+  tabId: number,
+  original: { scrollX: number; scrollY: number }
+): Promise<void> {
+  await chrome.scripting
+    .executeScript({
+      target: { tabId },
+      func: (
+        styleId: string,
+        attr: string,
+        elementAttr: string,
+        x: number,
+        y: number
+      ) => {
+        document.querySelectorAll<HTMLElement>(`[${attr}]`).forEach((el) => {
+          el.removeAttribute(attr)
+        })
+        const state = window as unknown as {
+          __wvrElementScroll?: [Element, number, number][]
+        }
+        const saved = state.__wvrElementScroll ?? []
+        document.querySelectorAll(`[${elementAttr}]`).forEach((el) => {
+          // scrollIntoView で動いた祖先のスクロール要素を、撮影前の位置に戻す
+          for (let node = el.parentElement; node; node = node.parentElement) {
+            if (node === document.documentElement || node === document.body) break
+            const entry = saved.find(([s]) => s === node)
+            node.scrollTo({
+              top: entry?.[1] ?? 0,
+              left: entry?.[2] ?? 0,
+              behavior: "instant"
+            })
+          }
+          el.removeAttribute(elementAttr)
+        })
+        delete state.__wvrElementScroll
+        window.scrollTo({ left: x, top: y, behavior: "instant" })
+        document.getElementById(styleId)?.remove()
+      },
+      args: [
+        FIXED_ELEMENTS_STYLE_ID,
+        HIDDEN_ATTR,
+        ELEMENT_ATTR,
+        original.scrollX,
+        original.scrollY
+      ]
+    })
+    .catch(() => undefined)
+}
+
+/**
+ * ユーザーが選んだ要素（目印 ELEMENT_ATTR）だけを撮る。
+ *
+ * - 画面に収まる要素は 1 枚撮って、要素の矩形で切り抜く
+ * - 縦に長い要素は window をスクロールして、各タイルの「要素とビューポートの重なり」をつなぐ
+ *   （横にはみ出す部分は撮らない。ページ全体と同じく、横スクロールは見ない）
+ * - 要素が fixed の中にあるときはスクロールしても動かないので、見えている部分だけを撮る
+ * - 要素の外の fixed / sticky は 1 枚目から隠し、要素の中の sticky は 1 枚目だけ写す
+ * - 画像は最後に要素の CSS px の大きさへ縮小する（表示部分・ページ全体と同じ、描画エリアの倍率）
+ * @returns 指定形式の data URL
+ */
+export async function captureElement(
+  tabId: number,
+  windowId: number,
+  format: ImageFormat = "png"
+): Promise<string> {
+  const metrics = await measureElement(tabId)
+  if (!metrics) throw new Error(t("errPickedAreaMissing"))
+  const { dpr, exactViewportWidth, scrollX, scrollY, inFixed } = metrics
+  if (metrics.width < 1 || metrics.height < 1) throw new Error(t("errElementEmpty"))
+
+  await injectCaptureStyle(tabId)
+  try {
+    await hideAroundElement(tabId, false)
+    let canvas: OffscreenCanvas | null = null
+    let ctx: OffscreenCanvasRenderingContext2D | null = null
+    let realDpr = dpr
+    let tileWidth = 0
+    let elementHeight = metrics.height
+    /** 横の切り出し位置（実ピクセル）。縦にしかスクロールしないので 1 枚目で決まる。 */
+    let crop = { start: 0, length: 0 }
+    /** 撮り終えた高さ（要素の上端からの CSS px）。 */
+    let covered = 0
+    /** 直前のタイルでの要素の上端（ビューポート基準の CSS px）。 */
+    let lastTop = 0
+
+    for (let tile = 0; tile < MAX_TILES; tile++) {
+      const overlap = Number.isInteger(realDpr) ? 0 : 1
+      const view = await positionElement(
+        tabId,
+        tile === 0 ? null : nextScrollDelta(lastTop, covered, overlap)
+      )
+      if (!view) throw new Error(t("errPickedAreaMissing"))
+      await wait(SCROLL_SETTLE_MS)
+      if (tile === 1) {
+        await hideAroundElement(tabId, true)
+        await wait(HIDE_SETTLE_MS)
+      }
+
+      const bitmap = await createImageBitmap(
+        dataUrlToBlob(await captureTilePng(windowId))
+      )
+      try {
+        const slice = visibleSlice(view, {
+          width: view.viewWidth,
+          height: view.viewHeight
+        })
+        if (!slice) {
+          if (tile === 0) throw new Error(t("errElementNotVisible"))
+          break
+        }
+        if (!canvas) {
+          tileWidth = bitmap.width
+          realDpr = bitmap.width / exactViewportWidth || dpr
+          elementHeight = view.height
+          crop = toDevice(slice.left, slice.width, realDpr)
+          if (crop.length > MAX_CANVAS_DIMENSION) {
+            throw new Error(
+              t("errPageTooLarge", {
+                width: Math.round(view.width),
+                height: Math.round(view.height)
+              })
+            )
+          }
+          const maxHeight = Math.min(
+            MAX_CANVAS_DIMENSION,
+            Math.floor(MAX_CANVAS_AREA / Math.max(1, crop.length))
+          )
+          const fullHeight = Math.round(
+            (inFixed ? slice.height : elementHeight) * realDpr
+          )
+          canvas = new OffscreenCanvas(
+            crop.length,
+            Math.max(1, Math.min(fullHeight, maxHeight))
+          )
+          ctx = canvas.getContext("2d")
+          if (!ctx) throw new Error(t("errCanvas"))
+        } else if (slice.localTop + slice.height <= covered) {
+          break // これ以上進まない（ページの下端に着いた）
+        }
+        const source = toDevice(slice.top, slice.height, realDpr)
+        const destY = inFixed ? 0 : Math.round(slice.localTop * realDpr)
+        ctx?.drawImage(
+          bitmap,
+          crop.start,
+          source.start,
+          crop.length,
+          source.length,
+          0,
+          destY,
+          crop.length,
+          source.length
+        )
+        covered = slice.localTop + slice.height
+        lastTop = view.top
+      } finally {
+        bitmap.close()
+      }
+      if (inFixed || covered >= elementHeight - 0.5) break
+      if (covered * realDpr >= canvas.height) break // キャンバスの上限に着いた
+      await wait(CAPTURE_INTERVAL_MS)
+    }
+    if (!canvas) throw new Error(t("errCaptureFailed"))
+
+    // 撮り終えた高さで切り詰める（ページの下端やタイル数の上限で止まった場合）
+    const drawnHeight = inFixed
+      ? canvas.height
+      : Math.min(canvas.height, Math.round(covered * realDpr))
+    let output: OffscreenCanvas = canvas
+    if (drawnHeight > 0 && drawnHeight < canvas.height) {
+      output = new OffscreenCanvas(canvas.width, drawnHeight)
+      output.getContext("2d")?.drawImage(canvas, 0, 0)
+    }
+
+    const area = await getDrawingArea(await chrome.tabs.get(tabId))
+    if (area) {
+      const zoom = await chrome.tabs.getZoom(tabId).catch(() => null)
+      const scale = getDrawingAreaScale(zoom, dpr, tileWidth, area.actual.width)
+      const size = {
+        width: Math.max(1, Math.round(output.width * scale)),
+        height: Math.max(1, Math.round(output.height * scale))
+      }
+      if (size.width !== output.width || size.height !== output.height) {
+        output = drawScaled(output, { width: output.width, height: output.height }, size)
+      }
+    }
+    return await blobToDataUrl(await encodeCanvas(output, format))
+  } finally {
+    await restoreAfterElementCapture(tabId, { scrollX, scrollY })
   }
 }

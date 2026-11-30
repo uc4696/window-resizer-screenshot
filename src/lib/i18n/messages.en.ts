@@ -30,6 +30,12 @@ export const en = {
     "Copying and choosing an area are not available with the timer. The popup closes while waiting, so the screenshot can only be downloaded.",
   capturePick: "Capture all of a section that scrolls on its own, such as a list",
   capturePickUnavailable: "This page has no section that scrolls on its own",
+  captureElementLabel: "Part of page",
+  captureElementPick:
+    "Click a part of the page (a box, card, table and so on) to capture just that part",
+  captureElementUnavailable: "Parts of this page cannot be picked",
+  elementPickerBanner:
+    "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)",
   pickerBanner: "Click the area to capture (Esc to cancel)",
   pickerContent: "content {height}px",
   pickerSave: "Download",
@@ -172,7 +178,10 @@ export const en = {
   sizeOverDisplay: "Larger than this display ({width} x {height})",
   viewportOverDisplay:
     "With the browser frame, this is larger than this display ({width} x {height})",
-  errPickedAreaMissing: "The selected area was not found. Please choose it again."
+  errPickedAreaMissing: "The selected area was not found. Please choose it again.",
+  errElementEmpty: "The selected part has no size, so it cannot be captured.",
+  errElementNotVisible:
+    "The selected part is not on the screen. Scroll to it and choose it again."
 }
 
 export type MessageKey = keyof typeof en

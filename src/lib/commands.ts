@@ -23,6 +23,7 @@ export type ShortcutCommand =
     }
   | { kind: "capture-delayed"; seconds: number }
   | { kind: "pick" }
+  | { kind: "pick-element" }
 
 const CAPTURE_COMMANDS: Record<string, ShortcutCommand> = {
   "capture-visible-download": { kind: "capture", mode: "visible", action: "download" },
@@ -34,6 +35,7 @@ const CAPTURE_COMMANDS: Record<string, ShortcutCommand> = {
   },
   "capture-full-page-copy": { kind: "capture", mode: "full-page", action: "copy" },
   "capture-pick": { kind: "pick" },
+  "capture-element": { kind: "pick-element" },
   ...Object.fromEntries(
     DELAY_SECONDS.map((seconds) => [
       `capture-visible-delay-${seconds}`,

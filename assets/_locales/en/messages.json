@@ -17,6 +17,9 @@
   "cmdCaptureFullPageCopy": {
     "message": "Screenshot: copy full page"
   },
+  "cmdCaptureElement": {
+    "message": "Screenshot: pick a part of the page (element)"
+  },
   "cmdCapturePick": {
     "message": "Screenshot: pick a section that scrolls on its own"
   },

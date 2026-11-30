@@ -190,6 +190,16 @@ test.describe("キーボードショートカット", () => {
     await expect.poll(() => getBadge(serviceWorker, short)).toBe("!")
   })
 
+  test("ページの一部: 要素の選択 UI を出す", async ({ openTarget, serviceWorker }) => {
+    const target = await openTarget("/element")
+    await runCommand(serviceWorker, target, "capture-element")
+    await expect(
+      target.getByText(
+        "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)"
+      )
+    ).toBeVisible()
+  })
+
   test("拡大中のページ: 拡大率を変えず、確認も出さずにリサイズする", async ({
     openTarget,
     serviceWorker
@@ -217,8 +227,8 @@ test.describe("キーボードショートカット", () => {
   }) => {
     const options = await context.newPage()
     await options.goto(`chrome-extension://${extensionId}/options.html`)
-    await expect(options.locator(".shortcut-row")).toHaveCount(21)
-    await expect(options.locator(".shortcut-unset")).toHaveCount(21)
+    await expect(options.locator(".shortcut-row")).toHaveCount(22)
+    await expect(options.locator(".shortcut-unset")).toHaveCount(22)
     await expect(options.locator('[data-command="resize-preset-hd"]')).toContainText(
       "Resize: HD (1280 x 720)"
     )

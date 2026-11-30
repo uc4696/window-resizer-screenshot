@@ -75,13 +75,45 @@ const PICKER_PAGE = `<!doctype html>
 <body><h1>picker</h1><div class="list"><div class="content"></div></div>
 <a id="link" href="#clicked">link</a><div class="tall"></div></body></html>`
 
+/** 要素の撮影のページ：固定ヘッダーの高さ、カード・中の箱・縦に長い箱・iframe の大きさ（px）。 */
+export const ELEMENT_HEADER_HEIGHT = 50
+export const CARD = { width: 300, height: 200 }
+export const CARD_INNER = { width: 120, height: 60 }
+export const TALL_BOX = { width: 500, height: 2400 }
+export const FRAME = { width: 400, height: 160 }
+
+/**
+ * 要素を選んで撮るページ。上に固定ヘッダー（#333）があり、ページ自体がスクロールする。
+ * - .card: 画面に収まるカード（#0a0）。中に小さな箱 .inner（#ff0）とリンクがある
+ * - .tall: 画面より縦に長い箱。上半分が #c00、下半分が #00c
+ * - iframe: 中身が #f0f のフレーム
+ */
+const ELEMENT_PAGE = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>E2E element page</title>
+<style>
+  body { margin: 0; padding-top: ${ELEMENT_HEADER_HEIGHT + 20}px; background: #fff; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: ${ELEMENT_HEADER_HEIGHT}px; background: #333; }
+  .card { width: ${CARD.width}px; height: ${CARD.height}px; margin: 0 0 20px 40px; background: #0a0; padding: 20px; box-sizing: border-box; }
+  .inner { width: ${CARD_INNER.width}px; height: ${CARD_INNER.height}px; background: #ff0; }
+  .tall { width: ${TALL_BOX.width}px; margin: 0 0 20px 40px; }
+  .tall .top { height: ${TALL_BOX.height / 2}px; background: #c00; }
+  .tall .bottom { height: ${TALL_BOX.height / 2}px; background: #00c; }
+  iframe { display: block; width: ${FRAME.width}px; height: ${FRAME.height}px; margin: 0 0 400px 40px; border: 0; }
+</style></head>
+<body><header>fixed header</header>
+<div class="card"><div class="inner"></div><a id="link" href="#clicked">link</a></div>
+<div class="tall"><div class="top"></div><div class="bottom"></div></div>
+<iframe srcdoc="<body style='margin:0;background:#f0f'>frame</body>"></iframe>
+</body></html>`
+
 const PAGES: Record<string, string> = {
   "/": SHORT_PAGE,
   "/long": LONG_PAGE,
   "/inner-scroll": innerScrollPage(false),
   "/inner-scroll-footer": innerScrollPage(true),
   "/small-scroll": SMALL_SCROLL_PAGE,
-  "/picker": PICKER_PAGE
+  "/picker": PICKER_PAGE,
+  "/element": ELEMENT_PAGE
 }
 
 /** テスト用のローカルHTTPサーバーを起動する（空きポートを自動割り当て）。 */
