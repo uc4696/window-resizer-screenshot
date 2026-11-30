@@ -246,14 +246,22 @@ test.describe("選んだ部分の周りの余白", () => {
     expectColor(clip.colors[2], [255, 255, 255])
   })
 
-  test("余白がページの端を越えるときは、ページの左端・上端で止まる。縦に長い要素も余白込みでつなぐ", async ({
+  test("余白の上限は 50px で、ページの端を越えるときは端で止まる。縦に長い要素も余白込みでつなぐ", async ({
     context,
     extensionId,
     openTarget,
     openPopup,
     serviceWorker
   }) => {
-    await setPickPadding(context, extensionId, 200)
+    // 上限（50px）を超える値は、入力欄を離れたときに 50 にそろえる
+    const options = await context.newPage()
+    await options.goto(`chrome-extension://${extensionId}/options.html`)
+    await options.locator("#pickPadding").fill("999")
+    await options.locator("#pickPadding").blur()
+    await expect(options.locator("#pickPadding")).toHaveValue("50")
+    await expect(options.getByText("Settings saved.")).toBeVisible()
+    await options.close()
+
     const target = await openTarget("/element")
     let popup = await openPopup(target)
     await target.bringToFront()
@@ -261,10 +269,10 @@ test.describe("選んだ部分の周りの余白", () => {
     await clickElement(target, ".inner", ["ArrowUp"])
     await target.getByRole("button", { name: "Download", exact: true }).click()
     expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
-    // カードはページの左から 40px・上から 70px（固定ヘッダー 50 + 20）にある
+    // カードはページの左から 40px にあるので、左の余白は 40px で止まる（上は 70px あるので 50px 広がる）
     expect(readPngSize(await waitForCompletedDownload(serviceWorker))).toEqual({
-      width: 40 + CARD.width + 200,
-      height: 70 + CARD.height + 200
+      width: 40 + CARD.width + 50,
+      height: 50 + CARD.height + 50
     })
 
     await setPickPadding(context, extensionId, 15)

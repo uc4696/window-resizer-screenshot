@@ -70,7 +70,7 @@ export const STORAGE_KEYS = {
 } as const
 
 /** 選んだ部分の周りの余白の上限（CSS px）。 */
-export const MAX_PICK_PADDING = 200
+export const MAX_PICK_PADDING = 50
 
 /** 既定の設定値 */
 export const DEFAULT_SETTINGS = {
