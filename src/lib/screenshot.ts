@@ -1,5 +1,11 @@
 import { IMAGE_MIME_TYPES } from "./constants"
-import { nextScrollDelta, toDevice, visibleSlice, type Rect } from "./element-geometry"
+import {
+  nextScrollDelta,
+  padRect,
+  toDevice,
+  visibleSlice,
+  type Rect
+} from "./element-geometry"
 import { t } from "./i18n"
 import { getDrawingArea } from "./resize"
 import type { ImageFormat } from "./types"
@@ -447,6 +453,11 @@ export interface FullPageOptions {
   picked?: boolean
   /** スクロール範囲を撮るとき、最初の1画面の外枠を残し、範囲の下の部分を最後に付け足す。 */
   includeFrame?: boolean
+  /**
+   * 選んだスクロール範囲（picked、area のとき）の周りに広げる幅（CSS px）。画面の端で止まる。
+   * 左右は各タイルから写し（枠線や影が下までつながる）、上は最初のタイル、下は最初のタイルの範囲の下から取って最後に付け足す。
+   */
+  padding?: number
 }
 
 /**
@@ -488,16 +499,34 @@ export async function captureFullPage(
     : options.includeFrame
       ? "framed"
       : "area"
-  // framed のとき、範囲の上・下にある外枠の高さ（CSS px）
-  const frameTop = scroller && layout === "framed" ? scroller.top : 0
-  const frameBottom =
-    scroller && layout === "framed"
+  // 選んだ範囲（area）の周りの余白（CSS px）。画面の端で止める
+  const padding = options.picked && layout === "area" ? (options.padding ?? 0) : 0
+  const pad = scroller
+    ? {
+        left: Math.min(padding, scroller.left),
+        right: Math.min(
+          padding,
+          metrics.viewportWidth - (scroller.left + scroller.width)
+        ),
+        top: Math.min(padding, scroller.top),
+        bottom: Math.min(
+          padding,
+          metrics.viewportHeight - (scroller.top + scroller.height)
+        )
+      }
+    : { left: 0, right: 0, top: 0, bottom: 0 }
+  // 範囲の上・下に付ける部分の高さ（CSS px）。framed は外枠、area は余白
+  const frameTop = !scroller ? 0 : layout === "framed" ? scroller.top : pad.top
+  const frameBottom = !scroller
+    ? 0
+    : layout === "framed"
       ? metrics.viewportHeight - (scroller.top + scroller.height)
-      : 0
+      : pad.bottom
   // 1回のスクロール量（ページなら viewport の高さ、スクロール範囲ならその表示領域の高さ）
   let step = scroller ? scroller.height : metrics.viewportHeight
   const scrollLength = scroller ? scroller.scrollHeight : metrics.scrollHeight
-  const outputWidth = scroller && layout === "area" ? scroller.width : scrollWidth
+  const outputWidth =
+    scroller && layout === "area" ? scroller.width + pad.left + pad.right : scrollWidth
   const outputHeight = frameTop + scrollLength + frameBottom
 
   // 概算値（実DPR判明前）での幅チェック。高さは上限まで切り詰めて撮影する。
@@ -535,14 +564,23 @@ export async function captureFullPage(
     // スクロール範囲の高さは整数に丸められているので、拡大中は 1px 重ねてすき間を防ぐ
     if (scroller && !Number.isInteger(realDpr)) step = Math.max(1, step - 1)
     // スクロール範囲の表示領域（実ピクセル）。各タイルからここを切り出す。
+    // area の余白は左右だけ切り出しに含める（上下は最初のタイルから別に取る）
+    const cropLeft = scroller ? scroller.left - pad.left : 0
+    const cropRight = scroller ? scroller.left + scroller.width + pad.right : 0
     const crop = scroller
       ? {
-          x: Math.round(scroller.left * realDpr),
+          x: Math.round(cropLeft * realDpr),
           y: Math.round(scroller.top * realDpr),
-          width: Math.round(scroller.width * realDpr),
+          width: Math.round(cropRight * realDpr) - Math.round(cropLeft * realDpr),
           height: Math.round(scroller.height * realDpr)
         }
       : null
+    // area の上下の余白（実ピクセル）
+    const padTop = crop ? crop.y - Math.round((scroller!.top - pad.top) * realDpr) : 0
+    const padBottom = crop
+      ? Math.round((scroller!.top + scroller!.height + pad.bottom) * realDpr) -
+        (crop.y + crop.height)
+      : 0
 
     const canvasWidth = crop && layout === "area" ? crop.width : firstBitmap.width
     const maxCanvasHeight = Math.min(
@@ -553,7 +591,7 @@ export async function captureFullPage(
     const firstDrawHeight = !crop
       ? firstBitmap.height
       : layout === "area"
-        ? crop.height
+        ? padTop + crop.height
         : crop.y + crop.height
 
     if (canvasWidth > MAX_CANVAS_DIMENSION || firstDrawHeight > maxCanvasHeight) {
@@ -582,13 +620,13 @@ export async function captureFullPage(
       ctx.drawImage(
         firstBitmap,
         crop.x,
-        crop.y,
+        crop.y - padTop,
         crop.width,
-        crop.height,
+        padTop + crop.height,
         0,
         0,
         crop.width,
-        crop.height
+        padTop + crop.height
       )
     } else {
       ctx.drawImage(
@@ -608,7 +646,23 @@ export async function captureFullPage(
     // framed: 範囲より下の部分（フッター等）は最後に付け足すため、ここで取っておく
     let below: OffscreenCanvas | null = null
     const belowHeight = firstBitmap.height - firstDrawHeight
-    if (crop && layout === "framed" && belowHeight > 0) {
+    if (crop && layout === "area" && padBottom > 0) {
+      // area: 範囲の下の余白を、同じ横幅で取っておく
+      below = new OffscreenCanvas(crop.width, padBottom)
+      below
+        .getContext("2d")
+        ?.drawImage(
+          firstBitmap,
+          crop.x,
+          crop.y + crop.height,
+          crop.width,
+          padBottom,
+          0,
+          0,
+          crop.width,
+          padBottom
+        )
+    } else if (crop && layout === "framed" && belowHeight > 0) {
       below = new OffscreenCanvas(firstBitmap.width, belowHeight)
       below
         .getContext("2d")
@@ -627,7 +681,7 @@ export async function captureFullPage(
     firstBitmap.close()
 
     // スクロール位置 0 の内容がキャンバス上のどこに来るか（実ピクセル）
-    const originY = crop && layout === "framed" ? crop.y : 0
+    const originY = crop && layout === "framed" ? crop.y : padTop
     const destX = crop && layout === "framed" ? crop.x : 0
 
     await wait(CAPTURE_INTERVAL_MS)
@@ -698,7 +752,7 @@ export async function captureFullPage(
       currentY = appliedY + step
     }
 
-    // framed: 範囲の中身の直後に、範囲より下の部分を付け足す
+    // framed: 範囲の中身の直後に、範囲より下の部分を付け足す（area は下の余白）
     if (below) {
       ctx.drawImage(below, 0, maxBottom)
       maxBottom = Math.min(maxBottom + below.height, canvas.height)
@@ -831,11 +885,12 @@ async function hideAroundElement(tabId: number, hideInside: boolean): Promise<vo
  */
 async function positionElement(
   tabId: number,
-  delta: number | null
+  delta: number | null,
+  padding: number
 ): Promise<ElementView | null> {
   const [{ result }] = await chrome.scripting.executeScript({
     target: { tabId },
-    func: (elementAttr: string, scrollDelta: number | null) => {
+    func: (elementAttr: string, scrollDelta: number | null, pad: number) => {
       const el = document.querySelector(`[${elementAttr}]`)
       if (!el) return null
       // 送り幅と同じく、innerHeight は切り上がることがあり横スクロールバーも含むので、本文の高さを切り捨てる
@@ -843,19 +898,41 @@ async function positionElement(
         Math.floor(window.visualViewport?.height ?? window.innerHeight)
       const viewWidth = () =>
         Math.min(document.documentElement.clientWidth, window.innerWidth)
+      const docTop = () => -window.scrollY
+      const docBottom = () =>
+        Math.max(
+          document.documentElement.scrollHeight,
+          document.scrollingElement?.scrollHeight ?? 0
+        ) - window.scrollY
       if (scrollDelta === null) {
-        const rect = el.getBoundingClientRect()
+        // 余白を含めた範囲が全部見えていればそのまま。見えていなければ要素を見せ（祖先のスクロール要素も動く）、
+        // 余白の分を window で合わせる
+        const padded = () => {
+          const rect = el.getBoundingClientRect()
+          return {
+            top: Math.max(docTop(), rect.top - pad),
+            bottom: Math.min(docBottom(), rect.bottom + pad),
+            left: rect.left - pad,
+            right: rect.right + pad
+          }
+        }
+        let area = padded()
         const visible =
-          rect.top >= 0 &&
-          rect.left >= 0 &&
-          rect.bottom <= viewHeight() &&
-          rect.right <= viewWidth()
+          area.top >= 0 &&
+          area.left >= 0 &&
+          area.bottom <= viewHeight() &&
+          area.right <= viewWidth()
         if (!visible) {
-          el.scrollIntoView({
-            block: rect.height <= viewHeight() ? "nearest" : "start",
-            inline: "nearest",
-            behavior: "instant"
-          })
+          el.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" })
+          area = padded()
+          const fits = area.bottom - area.top <= viewHeight()
+          const shift =
+            !fits || area.top < 0
+              ? area.top
+              : area.bottom > viewHeight()
+                ? area.bottom - viewHeight()
+                : 0
+          if (shift !== 0) window.scrollBy({ left: 0, top: shift, behavior: "instant" })
         }
       } else {
         window.scrollBy({ left: 0, top: scrollDelta, behavior: "instant" })
@@ -867,12 +944,25 @@ async function positionElement(
         width: rect.width,
         height: rect.height,
         viewWidth: viewWidth(),
-        viewHeight: viewHeight()
+        viewHeight: viewHeight(),
+        bounds: {
+          left: -window.scrollX,
+          top: docTop(),
+          right:
+            Math.max(
+              document.documentElement.scrollWidth,
+              document.scrollingElement?.scrollWidth ?? 0
+            ) - window.scrollX,
+          bottom: docBottom()
+        }
       }
     },
-    args: [ELEMENT_ATTR, delta]
+    args: [ELEMENT_ATTR, delta, padding]
   })
-  return result ?? null
+  if (!result) return null
+  // 余白を足した範囲を、撮る対象の矩形として返す
+  const { bounds, viewWidth, viewHeight, ...rect } = result
+  return { ...padRect(rect, padding, bounds), viewWidth, viewHeight }
 }
 
 /** captureElement で行った変更（目印・非表示・スクロール位置）を元に戻す。 */
@@ -939,7 +1029,8 @@ async function restoreAfterElementCapture(
 export async function captureElement(
   tabId: number,
   windowId: number,
-  format: ImageFormat = "png"
+  format: ImageFormat = "png",
+  padding = 0
 ): Promise<string> {
   const metrics = await measureElement(tabId)
   if (!metrics) throw new Error(t("errPickedAreaMissing"))
@@ -965,7 +1056,8 @@ export async function captureElement(
       const overlap = Number.isInteger(realDpr) ? 0 : 1
       const view = await positionElement(
         tabId,
-        tile === 0 ? null : nextScrollDelta(lastTop, covered, overlap)
+        tile === 0 ? null : nextScrollDelta(lastTop, covered, overlap),
+        padding
       )
       if (!view) throw new Error(t("errPickedAreaMissing"))
       await wait(SCROLL_SETTLE_MS)

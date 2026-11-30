@@ -62,3 +62,24 @@ export function nextScrollDelta(
 ): number {
   return rectTop + Math.max(0, covered - overlap)
 }
+
+/**
+ * 要素の矩形を上下左右に padding（CSS px）だけ広げ、ページの範囲（bounds、ビューポート基準）で切る。
+ * ページの上端や左端より外には広げない（何も描かれていない部分を画像に入れないため）。
+ */
+export function padRect(
+  rect: Rect,
+  padding: number,
+  bounds: { left: number; top: number; right: number; bottom: number }
+): Rect {
+  const left = Math.max(bounds.left, rect.left - padding)
+  const top = Math.max(bounds.top, rect.top - padding)
+  const right = Math.min(bounds.right, rect.left + rect.width + padding)
+  const bottom = Math.min(bounds.bottom, rect.top + rect.height + padding)
+  return {
+    left,
+    top,
+    width: Math.max(0, right - left),
+    height: Math.max(0, bottom - top)
+  }
+}

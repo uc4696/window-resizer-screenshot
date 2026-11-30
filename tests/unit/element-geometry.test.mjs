@@ -3,6 +3,7 @@ import { test } from "node:test"
 
 import {
   nextScrollDelta,
+  padRect,
   toDevice,
   visibleSlice
 } from "../../src/lib/element-geometry.ts"
@@ -55,4 +56,27 @@ test("次のスクロール量は、撮り終えた位置が画面の上端に�
   assert.equal(nextScrollDelta(0, 720, 1), 719)
   // 1 枚目で要素が画面の途中（top 100）から始まっていた
   assert.equal(nextScrollDelta(100, 620, 0), 720)
+})
+
+test("余白は上下左右に広げ、ページの範囲で止める", () => {
+  const bounds = { left: 0, top: -500, right: 1280, bottom: 3000 }
+  assert.deepEqual(padRect({ left: 100, top: 50, width: 300, height: 200 }, 10, bounds), {
+    left: 90,
+    top: 40,
+    width: 320,
+    height: 220
+  })
+  // 左はページの左端（0）、上はページの上端（-500）で止まる
+  assert.deepEqual(padRect({ left: 5, top: -495, width: 300, height: 200 }, 20, bounds), {
+    left: 0,
+    top: -500,
+    width: 325,
+    height: 225
+  })
+  assert.deepEqual(padRect({ left: 5, top: 5, width: 10, height: 10 }, 0, bounds), {
+    left: 5,
+    top: 5,
+    width: 10,
+    height: 10
+  })
 })

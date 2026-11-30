@@ -1,3 +1,5 @@
+import type { BrowserContext } from "@playwright/test"
+
 import { expect, test, type Page } from "./fixtures"
 import {
   getDownloadRequests,
@@ -7,7 +9,7 @@ import {
   waitForCompletedDownload,
   waitForPopupClosed
 } from "./helpers"
-import { CARD, CARD_INNER, FRAME, TALL_BOX } from "./test-server"
+import { CARD, CARD_INNER, FRAME, LIST_CONTENT_HEIGHT, TALL_BOX } from "./test-server"
 
 const PICK_ELEMENT =
   "Click a part of the page (a box, card, table and so on) to capture just that part"
@@ -198,5 +200,113 @@ test.describe("ページの一部（要素）を選んで撮影", () => {
     await popup.getByRole("radio", { name: "3s" }).click()
     await expect(button).toBeDisabled()
     await popup.getByRole("radio", { name: "Off" }).click()
+  })
+})
+
+/** 設定画面で「選んだ部分の周りの余白」を入れる（入力欄を離れたときに保存される）。 */
+async function setPickPadding(context: BrowserContext, extensionId: string, px: number) {
+  const options = await context.newPage()
+  await options.goto(`chrome-extension://${extensionId}/options.html`)
+  const input = options.locator("#pickPadding")
+  await input.fill(String(px))
+  await input.blur()
+  await expect(options.getByText("Settings saved.")).toBeVisible()
+  await expect(input).toHaveValue(String(px))
+  await options.close()
+}
+
+test.describe("選んだ部分の周りの余白", () => {
+  test("余白 10px でカードを撮ると、上下左右に 10px 広がり、外側はページの背景・内側はカードの色になる", async ({
+    context,
+    extensionId,
+    openTarget,
+    openPopup,
+    serviceWorker
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    await setPickPadding(context, extensionId, 10)
+    const target = await openTarget("/element")
+    const popup = await openPopup(target)
+    await target.bringToFront()
+    await startPicking(target, popup)
+    await clickElement(target, ".inner", ["ArrowUp"])
+    await target.getByRole("button", { name: "Copy", exact: true }).click()
+    expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
+    const clip = await readClipboard(target, [
+      [2, 2],
+      [12, 12],
+      [-2, -2]
+    ])
+    expect({ width: clip.width, height: clip.height }).toEqual({
+      width: CARD.width + 20,
+      height: CARD.height + 20
+    })
+    expectColor(clip.colors[0], [255, 255, 255])
+    expectColor(clip.colors[1], [0, 170, 0])
+    expectColor(clip.colors[2], [255, 255, 255])
+  })
+
+  test("余白がページの端を越えるときは、ページの左端・上端で止まる。縦に長い要素も余白込みでつなぐ", async ({
+    context,
+    extensionId,
+    openTarget,
+    openPopup,
+    serviceWorker
+  }) => {
+    await setPickPadding(context, extensionId, 200)
+    const target = await openTarget("/element")
+    let popup = await openPopup(target)
+    await target.bringToFront()
+    await startPicking(target, popup)
+    await clickElement(target, ".inner", ["ArrowUp"])
+    await target.getByRole("button", { name: "Download", exact: true }).click()
+    expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
+    // カードはページの左から 40px・上から 70px（固定ヘッダー 50 + 20）にある
+    expect(readPngSize(await waitForCompletedDownload(serviceWorker))).toEqual({
+      width: 40 + CARD.width + 200,
+      height: 70 + CARD.height + 200
+    })
+
+    await setPickPadding(context, extensionId, 15)
+    popup = await openPopup(target)
+    await target.bringToFront()
+    await startPicking(target, popup)
+    await clickElement(target, ".tall .top", ["ArrowUp"])
+    await target.getByRole("button", { name: "Download", exact: true }).click()
+    expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
+    const size = readPngSize(await waitForCompletedDownload(serviceWorker))
+    expect(size.width).toBe(TALL_BOX.width + 30)
+    expect(Math.abs(size.height - (TALL_BOX.height + 30))).toBeLessThanOrEqual(2)
+  })
+
+  test("スクロール付きの部分を選んだときも、余白の分だけ広げて中身を最後までつなぐ", async ({
+    context,
+    extensionId,
+    openTarget,
+    openPopup,
+    serviceWorker
+  }) => {
+    await setPickPadding(context, extensionId, 10)
+    const target = await openTarget("/picker")
+    const listWidth = await target.evaluate(
+      () => document.querySelector<HTMLElement>(".list")!.clientWidth
+    )
+    const popup = await openPopup(target)
+    await target.bringToFront()
+    await popup
+      .getByRole("button", {
+        name: "Capture all of a section that scrolls on its own, such as a list"
+      })
+      .click()
+    await waitForPopupClosed(popup)
+    await target.bringToFront()
+    const box = (await target.locator(".list").boundingBox())!
+    await target.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await target.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await target.getByRole("button", { name: "Download", exact: true }).click()
+    expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
+    const size = readPngSize(await waitForCompletedDownload(serviceWorker))
+    expect(size.width).toBe(listWidth + 20)
+    expect(Math.abs(size.height - (LIST_CONTENT_HEIGHT + 20))).toBeLessThanOrEqual(4)
   })
 })

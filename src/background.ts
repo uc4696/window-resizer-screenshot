@@ -340,10 +340,11 @@ async function handleCapture(
     message.mode === "visible"
       ? await captureVisibleTab(tab.id, tab.windowId, format)
       : message.mode === "element"
-        ? await captureElement(tab.id, tab.windowId, format)
+        ? await captureElement(tab.id, tab.windowId, format, settings.pickPadding)
         : await captureFullPage(tab.id, tab.windowId, format, {
             picked: message.mode === "picked",
-            includeFrame: settings.scrollAreaIncludeFrame
+            includeFrame: settings.scrollAreaIncludeFrame,
+            padding: settings.pickPadding
           })
 
   if (isCopy) {
