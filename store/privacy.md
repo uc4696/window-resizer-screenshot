@@ -5,10 +5,10 @@
 ## 単一用途の説明（Single purpose）
 
 ```text
-Resize the browser window or viewport to a specified size and capture screenshots of the current page (visible area, full page, or a selected scrollable area) at that size.
+Resize the browser window or viewport to a specified size and capture screenshots of the current page (visible area, full page, or a selected scrollable area or part of the page) at that size.
 ```
 
-（訳）ブラウザのウィンドウ／ビューポートを指定サイズに変更し、そのサイズで現在のページのスクリーンショット（表示部分・ページ全体・選んだスクロール範囲）を撮影する。
+（訳）ブラウザのウィンドウ／ビューポートを指定サイズに変更し、そのサイズで現在のページのスクリーンショット（表示部分・ページ全体・選んだスクロール範囲やページの一部）を撮影する。
 
 ## 権限の用途（Permission justification）
 
@@ -23,10 +23,10 @@ Used only when the user clicks the toolbar icon, to work on the current tab: cap
 ### scripting
 
 ```text
-Injects scripts into the current tab (granted via activeTab) to: read the display scale and display size when resizing with a keyboard shortcut; scroll the page or an inner scrollable area and temporarily hide fixed/sticky elements for full-page screenshots, then restore them; detect scrollable areas on the page; and show an on-page selection UI that lets the user click a scrollable area to download or copy a screenshot of it. The scripts run only after a user action and do not collect or send any page content.
+Injects scripts into the current tab (granted via activeTab) to: read the display scale and display size when resizing with a keyboard shortcut; scroll the page or an inner scrollable area and temporarily hide fixed/sticky elements for full-page screenshots, then restore them; detect scrollable areas on the page; show an on-page selection UI that lets the user click a scrollable area to download or copy a screenshot of it; and show an on-page selection UI that lets the user click a part of the page (an element) to download or copy a screenshot of just that part, scrolling the page to capture parts taller than the screen and restoring the scroll position afterwards. The scripts run only after a user action and do not collect or send any page content.
 ```
 
-（訳）activeTab で許可された現在のタブにスクリプトを注入し、次を行う。ショートカットでリサイズするときの表示スケールとディスプレイのサイズの読み取り、ページ全体撮影のためのページ／内側のスクロール範囲のスクロールと fixed・sticky 要素の一時的な非表示（撮影後に元へ戻す）、ページ上のスクロール範囲の検出、スクロール範囲をクリックで選んでダウンロード／コピーするための選択 UI の表示。ユーザー操作の後にだけ実行し、ページの内容を収集・送信しない。
+（訳）activeTab で許可された現在のタブにスクリプトを注入し、次を行う。ショートカットでリサイズするときの表示スケールとディスプレイのサイズの読み取り、ページ全体撮影のためのページ／内側のスクロール範囲のスクロールと fixed・sticky 要素の一時的な非表示（撮影後に元へ戻す）、ページ上のスクロール範囲の検出、スクロール範囲をクリックで選んでダウンロード／コピーするための選択 UI の表示、ページの一部（要素）をクリックで選んでその部分だけをダウンロード／コピーするための選択 UI の表示（画面より長い部分はページをスクロールして撮り、撮影後にスクロール位置を戻す）。ユーザー操作の後にだけ実行し、ページの内容を収集・送信しない。
 
 ### storage
 

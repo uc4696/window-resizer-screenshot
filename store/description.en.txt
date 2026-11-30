@@ -19,6 +19,8 @@ With a single click, you can switch the screen (window/viewport) to your target 
 - Full Page mode automatically scrolls and merges content into a single image.
 - On pages where the page itself does not scroll and only an inner area does (such as web app dashboards), the main scrollable area is detected automatically and captured to the end.
 - You can also click a scrollable area on the page to download or copy just that area.
+- Click a part of the page (a box, card, table and so on) to capture just that part. Use the arrow keys to move to the outer or inner element, and parts taller than the screen are scrolled and stitched.
+- Widen a chosen part by a set number of pixels (0 to 50 px) on every side (set in the settings).
 - Choose whether to include the surrounding frame (header, sidebar, etc.) when capturing a scrollable area.
 - Choose the save format: PNG (default), WebP, or JPEG.
 - Copy captures to the clipboard (PNG format).
@@ -48,6 +50,7 @@ With a single click, you can switch the screen (window/viewport) to your target 
 - On high-density displays, images are scaled down so they have the size you set.
 
 [Changelog]
+- 1.1.0: Added choosing a part of the page (a box, card, table and so on) and capturing just that part. Added a setting that widens a chosen part by a set number of pixels.
 - 1.0.0: First stable release. The size you set with Viewport mode is now the size of the captured image. Resizing no longer changes the page zoom. The 16:9 presets are now HD / WXGA / HD+ / FHD (WQHD and 4K were removed). Added keyboard shortcuts, a capture timer, keeping the window on screen and a theme setting, and more services to share to. Sizes that do not fit on the display can no longer be selected. Made the popup and settings page easier to use. Fixed lines at the seams in full-page captures of zoomed pages.
 - 0.4.0: Added support for resizing pages whose zoom is not 100%. Made the toolbar icon easier to see.
 - 0.3.0: Added capturing pages that scroll inside, and picking an area to capture.

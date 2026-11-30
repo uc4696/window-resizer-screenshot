@@ -80,7 +80,11 @@ const setSizes = ([win, vp]) => {
   await target.waitForTimeout(500)
   {
     const { popup } = await openPopup(target)
-    await popup.locator(".icon-button").last().click()
+    // 「ページ全体」の行の［選択］（スクロール付きの部分）を押す
+    await popup
+      .locator('.capture-row[data-capture-mode="full-page"] .icon-button')
+      .last()
+      .click()
     await target.bringToFront()
     await target.waitForTimeout(800)
     await target.mouse.move(640, 300)
