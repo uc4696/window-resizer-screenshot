@@ -1,20 +1,22 @@
 import { expect, test } from "./fixtures"
 
 test.describe("ポップアップのUI（アイコンボタン・共有・高さ）", () => {
-  test("スクリーンショット欄は「表示部分」「ページ全体」の2行で、各行にダウンロードとコピー、ページ全体の行には範囲選択のボタンもある", async ({
+  test("スクリーンショット欄は「表示部分」「ページ全体」「ページの一部」の3行で、上の2行にダウンロードとコピー、ページ全体の行には範囲選択、ページの一部の行には要素選択のボタンがある", async ({
     openTarget,
     openPopup
   }) => {
     const popup = await openPopup(await openTarget("/"))
 
     const rows = popup.locator(".capture-row[data-capture-mode]")
-    await expect(rows).toHaveCount(2)
+    await expect(rows).toHaveCount(3)
     await expect(rows.nth(0)).toContainText("Visible area")
     await expect(rows.nth(1)).toContainText("Full page")
+    await expect(rows.nth(2)).toContainText("Part of page")
     // 表示部分: ダウンロード・コピー / ページ全体: ダウンロード・コピー・範囲選択
     await expect(rows.nth(0).locator("button.icon-button")).toHaveCount(2)
     await expect(rows.nth(1).locator("button.icon-button")).toHaveCount(3)
-    for (let i = 0; i < 2; i++) {
+    await expect(rows.nth(2).locator("button.icon-button")).toHaveCount(1)
+    for (let i = 0; i < 3; i++) {
       // 範囲アイコン（左）
       await expect(rows.nth(i).locator(".capture-scope svg")).toHaveCount(1)
     }
@@ -27,6 +29,19 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
       )
     )
     expect(lefts[0]).toEqual(lefts[1])
+    // ページの一部の［選択］は、ページ全体の［選択］と同じ列に並ぶ
+    const pickLefts = await rows.evaluateAll((els) =>
+      els
+        .slice(1)
+        .map((row) =>
+          Math.round(
+            Array.from(row.querySelectorAll("button.icon-button"))
+              .at(-1)!
+              .getBoundingClientRect().left
+          )
+        )
+    )
+    expect(pickLefts[0]).toBe(pickLefts[1])
   })
 
   test("すべてのアイコンボタン・共有ボタンに title と aria-label があり、色は currentColor で指定される", async ({
@@ -36,8 +51,8 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
     const popup = await openPopup(await openTarget("/"))
 
     const targets = popup.locator("button.icon-button, a.share-button")
-    // 描画完了を待ってから数える（アイコンボタン5つ + 共有ボタン7つ）
-    await expect(targets).toHaveCount(12)
+    // 描画完了を待ってから数える（アイコンボタン6つ + 共有ボタン7つ）
+    await expect(targets).toHaveCount(13)
     for (const el of await targets.all()) {
       const title = await el.getAttribute("title")
       const label = await el.getAttribute("aria-label")
@@ -46,11 +61,11 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
     }
 
     // SVG はインライン展開され、stroke は currentColor（CSS の color で着色）
-    await expect(popup.locator(".capture-row[data-capture-mode] svg")).toHaveCount(7)
+    await expect(popup.locator(".capture-row[data-capture-mode] svg")).toHaveCount(9)
     const strokes = await popup
       .locator(".capture-row[data-capture-mode] svg")
       .evaluateAll((svgs) => svgs.map((s) => s.getAttribute("stroke")))
-    expect(strokes.length).toBe(7)
+    expect(strokes.length).toBe(9)
     expect(new Set(strokes)).toEqual(new Set(["currentColor"]))
   })
 
@@ -239,8 +254,8 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
     const order = await popup
       .locator(".capture-section .capture-row")
       .evaluateAll((els) => els.map((el) => el.className))
-    expect(order[2]).toContain("capture-timer-row")
-    await expect(popup.locator(".capture-row")).toHaveCount(3)
+    expect(order[3]).toContain("capture-timer-row")
+    await expect(popup.locator(".capture-row")).toHaveCount(4)
   })
 
   test("プリセットは短い名前の SVG で、詳しいサイズはツールチップにある。今のサイズは1行で押せない", async ({
@@ -269,9 +284,9 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
     openPopup
   }) => {
     const popup = await openPopup(await openTarget("/"))
-    // 今のサイズ2 + 基準2 + 比率2 + カスタムの見出しと＋2 + 撮影の見出し1 + タイマー1 + 行頭アイコン2
-    // + ダウンロード/コピー4 + 範囲選択1 + 共有7 + 設定1
-    await expect(popup.locator(".ui-icon")).toHaveCount(25)
+    // 今のサイズ2 + 基準2 + 比率2 + カスタムの見出しと＋2 + 撮影の見出し1 + タイマー1 + 行頭アイコン3
+    // + ダウンロード/コピー4 + 範囲選択1 + 要素選択1 + 共有7 + 設定1
+    await expect(popup.locator(".ui-icon")).toHaveCount(27)
 
     const results = await popup.locator(".ui-icon").evaluateAll((icons) =>
       icons.map((icon) => {

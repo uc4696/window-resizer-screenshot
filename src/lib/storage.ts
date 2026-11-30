@@ -1,7 +1,12 @@
 import { Storage } from "@plasmohq/storage"
 
 import { DELAY_SECONDS, normalizeCustomSizeSlots } from "./commands"
-import { DEFAULT_SETTINGS, IMAGE_FORMATS, STORAGE_KEYS } from "./constants"
+import {
+  DEFAULT_SETTINGS,
+  IMAGE_FORMATS,
+  MAX_PICK_PADDING,
+  STORAGE_KEYS
+} from "./constants"
 import type {
   CustomSize,
   ImageFormat,
@@ -19,6 +24,7 @@ export interface Settings {
   theme: ThemeSetting
   imageFormat: ImageFormat
   scrollAreaIncludeFrame: boolean
+  pickPadding: number
   keepWindowOnScreen: boolean
   customSizeSlots: string[]
 }
@@ -56,11 +62,19 @@ export async function getSettings(): Promise<Settings> {
       : DEFAULT_SETTINGS.imageFormat,
     // 未設定・不正値は既定（false）に正規化する
     scrollAreaIncludeFrame: raw?.scrollAreaIncludeFrame === true,
+    pickPadding: normalizePickPadding(raw?.pickPadding),
     // 未設定・不正値は既定（true: 確認する）に正規化する
     // 未設定・不正値は既定（true: 収める）に正規化する
     keepWindowOnScreen: raw?.keepWindowOnScreen !== false,
     customSizeSlots: normalizeCustomSizeSlots(raw?.customSizeSlots)
   }
+}
+
+/** 余白は 0〜MAX_PICK_PADDING の整数にそろえる（未設定・不正値は 0）。 */
+export function normalizePickPadding(raw: unknown): number {
+  const value = typeof raw === "number" ? raw : Number(raw)
+  if (!Number.isFinite(value) || value <= 0) return 0
+  return Math.min(MAX_PICK_PADDING, Math.round(value))
 }
 
 export async function setSettings(settings: Settings): Promise<void> {

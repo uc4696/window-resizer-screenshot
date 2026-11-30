@@ -4,6 +4,11 @@ import { Icon } from "~components/Icon"
 import { DELAY_SECONDS } from "~lib/commands"
 import { useI18n } from "~lib/i18n/useI18n"
 import type { CaptureAction, CaptureMode, CaptureResponse } from "~lib/messages"
+import {
+  canPickElement,
+  elementPickerStrings,
+  startElementPicker
+} from "~lib/element-picker"
 import { countPickCandidates, startPicker } from "~lib/picker"
 import { getCaptureDelay, setCaptureDelay } from "~lib/storage"
 
@@ -43,11 +48,14 @@ function requestCapture(
  * 左に範囲アイコン、右にダウンロード／コピーのアイコンボタンを並べる。
  * 「ページ全体」の行には、スクロール範囲を選んで撮る［選択］ボタンも置く
  * （選べる範囲があるページでだけ押せる）。
+ * その下の「ページの一部」の行は、任意の要素を選んで撮る［選択］だけを置く。
  */
 export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
   const { t } = useI18n()
   const [copiedMode, setCopiedMode] = useState<CaptureMode | null>(null)
   const [pickTabId, setPickTabId] = useState<number | null>(null)
+  /** ページの一部（要素）を選べるタブ（スクリプトを注入できないページでは null）。 */
+  const [elementTabId, setElementTabId] = useState<number | null>(null)
   /** 遅延撮影の秒数（0 はなし）。撮影後も選んだままにする。 */
   const [delaySeconds, setDelaySeconds] = useState(0)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -74,8 +82,13 @@ export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
       .query({ active: true, currentWindow: true })
       .then(async ([tab]) => {
         if (tab?.id === undefined) return
-        const count = await countPickCandidates(tab.id)
-        if (!cancelled && count > 0) setPickTabId(tab.id)
+        const [count, canPick] = await Promise.all([
+          countPickCandidates(tab.id),
+          canPickElement(tab.id)
+        ])
+        if (cancelled) return
+        if (count > 0) setPickTabId(tab.id)
+        if (canPick) setElementTabId(tab.id)
       })
       .catch(() => undefined)
     return () => {
@@ -94,6 +107,17 @@ export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
         copy: t("pickerCopy"),
         cancel: t("pickerCancel")
       })
+      window.close()
+    } catch (e) {
+      onStatus(t("statusError", { message: e instanceof Error ? e.message : String(e) }))
+    }
+  }
+
+  /** ページ上で要素を選ぶ UI を開始し、popup を閉じる（以降はページ側で保存／コピーを選ぶ）。 */
+  async function handlePickElement() {
+    if (elementTabId === null) return
+    try {
+      await startElementPicker(elementTabId, elementPickerStrings(t))
       window.close()
     } catch (e) {
       onStatus(t("statusError", { message: e instanceof Error ? e.message : String(e) }))
@@ -235,6 +259,33 @@ export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
           </div>
         </div>
       ))}
+      {/* ページの一部（要素）: 保存／コピーはページ側で選ぶので、［選択］だけを他の行の［選択］の列に置く */}
+      <div className="capture-row" data-capture-mode="element">
+        <span className="capture-scope" title={t("captureElementPick")}>
+          <Icon name="element" />
+          <span className="capture-scope-label">{t("captureElementLabel")}</span>
+        </span>
+        <div className="capture-actions">
+          <span className="icon-button-spacer" aria-hidden="true" />
+          <span className="icon-button-spacer" aria-hidden="true" />
+          <button
+            type="button"
+            className="icon-button"
+            title={
+              delaySeconds > 0
+                ? t("captureNoCopyWithDelay")
+                : elementTabId !== null
+                  ? t("captureElementPick")
+                  : t("captureElementUnavailable")
+            }
+            aria-label={t("captureElementPick")}
+            disabled={busy || elementTabId === null || delaySeconds > 0}
+            onClick={handlePickElement}
+          >
+            <Icon name="click" />
+          </button>
+        </div>
+      </div>
       <div className="capture-timer-row capture-row" title={t("captureDelayLabel")}>
         <span className="capture-scope">
           <Icon name="clock" />

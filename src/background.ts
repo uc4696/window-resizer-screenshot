@@ -8,6 +8,7 @@ import type {
   CaptureResponse,
   ExtensionMessage
 } from "~lib/messages"
+import { elementPickerStrings, startElementPicker } from "~lib/element-picker"
 import { startCopyInPage } from "~lib/page-copy"
 import { startPicker } from "~lib/picker"
 import { exceedsDisplay } from "~lib/placement"
@@ -22,7 +23,7 @@ import {
   markReviewPromptOnUse,
   resetReviewPromptOnUpdate
 } from "~lib/review-prompt"
-import { captureFullPage, captureVisibleTab } from "~lib/screenshot"
+import { captureElement, captureFullPage, captureVisibleTab } from "~lib/screenshot"
 import { getCustomSizes, getPresetOffsets, getSettings, getSizeMode } from "~lib/storage"
 import type { SizeMode } from "~lib/types"
 
@@ -232,6 +233,8 @@ async function handleCommand(
         cancel: t("pickerCancel")
       })
       if (count === 0) throw new Error(t("capturePickUnavailable"))
+    } else if (command.kind === "pick-element") {
+      await startElementPicker(tab.id, elementPickerStrings(t))
     } else {
       await handleResizeCommand(command, tab)
     }
@@ -336,10 +339,13 @@ async function handleCapture(
   const dataUrl =
     message.mode === "visible"
       ? await captureVisibleTab(tab.id, tab.windowId, format)
-      : await captureFullPage(tab.id, tab.windowId, format, {
-          picked: message.mode === "picked",
-          includeFrame: settings.scrollAreaIncludeFrame
-        })
+      : message.mode === "element"
+        ? await captureElement(tab.id, tab.windowId, format, settings.pickPadding)
+        : await captureFullPage(tab.id, tab.windowId, format, {
+            picked: message.mode === "picked",
+            includeFrame: settings.scrollAreaIncludeFrame,
+            padding: settings.pickPadding
+          })
 
   if (isCopy) {
     noteUseSucceeded()

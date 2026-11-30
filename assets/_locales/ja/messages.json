@@ -17,6 +17,9 @@
   "cmdCaptureFullPageCopy": {
     "message": "撮影: ページ全体をコピー"
   },
+  "cmdCaptureElement": {
+    "message": "撮影: ページの一部（要素）を選ぶ"
+  },
   "cmdCapturePick": {
     "message": "撮影: 枠の中だけスクロールする部分を選ぶ"
   },

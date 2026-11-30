@@ -2,7 +2,12 @@ import { useEffect, useState } from "react"
 
 import { SupportLink } from "~components/SupportLink"
 import { COMMAND_NAMES, parseCommand } from "~lib/commands"
-import { DEFAULT_SETTINGS, IMAGE_FORMATS, PRESET_GROUPS } from "~lib/constants"
+import {
+  DEFAULT_SETTINGS,
+  IMAGE_FORMATS,
+  MAX_PICK_PADDING,
+  PRESET_GROUPS
+} from "~lib/constants"
 import { LANGUAGE_NATIVE_NAMES, setLanguage } from "~lib/i18n"
 import { I18nProvider, useI18n } from "~lib/i18n/useI18n"
 import { validateOffset } from "~lib/resize"
@@ -11,6 +16,7 @@ import {
   getPresetOffsets,
   getSettings,
   migrateCustomSizes,
+  normalizePickPadding,
   removePresetOffset,
   resetAllSettings,
   setPresetOffset,
@@ -48,6 +54,8 @@ function OptionsContent() {
   const { t } = useI18n()
   const [settings, setSettingsState] = useState<Settings>(DEFAULT_SETTINGS)
   const [saved, setSaved] = useState(false)
+  /** 余白の入力欄の文字（空や範囲外も入力中は許し、離れたときにそろえて保存する）。 */
+  const [pickPaddingInput, setPickPaddingInput] = useState("0")
   const [loading, setLoading] = useState(true)
   const [presetOffsets, setPresetOffsets] = useState<Record<string, PresetModeOffsets>>(
     {}
@@ -74,6 +82,7 @@ function OptionsContent() {
   useEffect(() => {
     Promise.all([getSettings(), getPresetOffsets()]).then(([s, offsets]) => {
       setSettingsState(s)
+      setPickPaddingInput(String(s.pickPadding))
       setPresetOffsets(offsets)
       const inputs: Record<string, { w: string; h: string }> = {}
       for (const preset of PRESET_GROUPS.flatMap((g) => g.presets)) {
@@ -135,6 +144,14 @@ function OptionsContent() {
     await handleSave(next)
   }
 
+  /** 余白は入力欄を離れたときに、範囲内の整数にそろえて保存する。 */
+  async function handlePickPaddingBlur() {
+    const pickPadding = normalizePickPadding(pickPaddingInput)
+    setPickPaddingInput(String(pickPadding))
+    if (pickPadding === settings.pickPadding) return
+    await handleSave({ ...settings, pickPadding })
+  }
+
   /** 画面内に収める設定は切り替えた時点で保存・反映する。 */
   async function handleKeepOnScreenChange(keepWindowOnScreen: boolean) {
     const next = { ...settings, keepWindowOnScreen }
@@ -193,6 +210,7 @@ function OptionsContent() {
     await resetAllSettings()
     const [s, offsets] = await Promise.all([getSettings(), getPresetOffsets()])
     setSettingsState(s)
+    setPickPaddingInput(String(s.pickPadding))
     setLanguage(s.language)
     applyTheme(s.theme)
     setPresetOffsets(offsets)
@@ -293,6 +311,25 @@ function OptionsContent() {
           />
           {t("scrollAreaFrameCheckbox")}
         </label>
+      </section>
+
+      <section className="options-section">
+        <label className="options-label" htmlFor="pickPadding">
+          {t("pickPaddingLabel")}
+        </label>
+        <p className="options-hint">{t("pickPaddingHint", { max: MAX_PICK_PADDING })}</p>
+        <input
+          id="pickPadding"
+          className="text-input wh-input"
+          type="number"
+          min={0}
+          max={MAX_PICK_PADDING}
+          step={1}
+          value={pickPaddingInput}
+          onChange={(e) => setPickPaddingInput(e.target.value)}
+          onBlur={handlePickPaddingBlur}
+        />{" "}
+        px
       </section>
 
       <section className="options-section">

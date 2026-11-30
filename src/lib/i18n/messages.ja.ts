@@ -27,6 +27,12 @@ export const ja: Record<MessageKey, string> = {
     "タイマーではコピーとスクロール付きの部分の選択を使えません。待つ間に popup が閉じるので、保存だけになります。",
   capturePick: "一覧など、枠の中だけスクロールする部分を選んで、全体を撮影します",
   capturePickUnavailable: "このページには、枠の中だけスクロールする部分がありません",
+  captureElementLabel: "ページの一部",
+  captureElementPick:
+    "ページの一部（枠・カード・表など）をクリックで選んで、その部分だけを撮影します",
+  captureElementUnavailable: "このページでは一部を選べません",
+  elementPickerBanner:
+    "撮影する部分をクリック。↑ / ↓ で外側 / 内側へ（Esc でキャンセル）",
   pickerBanner: "撮影するスクロール付きの部分をクリック（Esc でキャンセル）",
   pickerContent: "内容 {height}px",
   pickerSave: "ダウンロード",
@@ -109,6 +115,9 @@ export const ja: Record<MessageKey, string> = {
   scrollAreaFrameHint:
     "内側だけがスクロールするページでは、ページ全体の撮影はスクロール付きの部分だけを撮ります。有効にすると、最初の1画面の外枠（ヘッダー・サイドバー等）を残し、その下にある部分を最後に付け足します。サイドバー等は伸びないため、最初の1画面分だけが写ります。",
   scrollAreaFrameCheckbox: "外枠とその下の部分も含める",
+  pickPaddingLabel: "選んだ部分の周りの余白",
+  pickPaddingHint:
+    "ページの一部やスクロール付きの部分を選んで撮るとき、上下左右をこの px だけ広げて撮ります（0〜{max}）。ページの端と画面の端で止まります。",
   keepOnScreenLabel: "ウィンドウを画面内に収める",
   keepOnScreenHint:
     "リサイズで画面からはみ出すときは、サイズはそのままで、はみ出す分だけ位置をずらします。画面より大きいサイズは、ツールバーのアイコンに触れるよう右上に合わせます。複数のモニターにまたがって使うときはオフにしてください。",
@@ -168,5 +177,8 @@ export const ja: Record<MessageKey, string> = {
   sizeOverDisplay: "このディスプレイ（{width} x {height}）より大きいサイズです",
   viewportOverDisplay:
     "ブラウザの枠を含めると、このディスプレイ（{width} x {height}）より大きくなります",
-  errPickedAreaMissing: "選んだ部分が見つかりませんでした。もう一度選んでください。"
+  errPickedAreaMissing: "選んだ部分が見つかりませんでした。もう一度選んでください。",
+  errElementEmpty: "選んだ部分に大きさがないため、撮影できません。",
+  errElementNotVisible:
+    "選んだ部分が画面に見えていません。見える位置までスクロールして、もう一度選んでください。"
 }

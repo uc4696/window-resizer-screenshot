@@ -46,6 +46,7 @@ test("コマンド名を中身に変換する", () => {
     action: "copy"
   })
   assert.deepEqual(parseCommand("capture-pick"), { kind: "pick" })
+  assert.deepEqual(parseCommand("capture-element"), { kind: "pick-element" })
   assert.deepEqual(parseCommand("capture-visible-delay-10"), {
     kind: "capture-delayed",
     seconds: 10

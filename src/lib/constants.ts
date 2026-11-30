@@ -69,6 +69,9 @@ export const STORAGE_KEYS = {
   captureDelay: "capture-delay"
 } as const
 
+/** 選んだ部分の周りの余白の上限（CSS px）。 */
+export const MAX_PICK_PADDING = 50
+
 /** 既定の設定値 */
 export const DEFAULT_SETTINGS = {
   captureDirName: "Captures",
@@ -78,6 +81,8 @@ export const DEFAULT_SETTINGS = {
   imageFormat: "png" as ImageFormat,
   /** スクロール領域を撮るとき、外枠（最初の1画面）と領域の下の部分も含めるか。 */
   scrollAreaIncludeFrame: false,
+  /** ページの一部・スクロール付きの部分を選んで撮るとき、周りに広げる幅（CSS px）。 */
+  pickPadding: 0,
   /** リサイズで画面からはみ出すときに、位置をずらして画面内に収めるか。 */
   keepWindowOnScreen: true,
   /** ショートカットの枠に割り当てたカスタムサイズの id（空き枠は ""）。 */

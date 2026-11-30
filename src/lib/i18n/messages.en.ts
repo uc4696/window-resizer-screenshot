@@ -30,6 +30,12 @@ export const en = {
     "Copying and choosing an area are not available with the timer. The popup closes while waiting, so the screenshot can only be downloaded.",
   capturePick: "Capture all of a section that scrolls on its own, such as a list",
   capturePickUnavailable: "This page has no section that scrolls on its own",
+  captureElementLabel: "Part of page",
+  captureElementPick:
+    "Click a part of the page (a box, card, table and so on) to capture just that part",
+  captureElementUnavailable: "Parts of this page cannot be picked",
+  elementPickerBanner:
+    "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)",
   pickerBanner: "Click the area to capture (Esc to cancel)",
   pickerContent: "content {height}px",
   pickerSave: "Download",
@@ -112,6 +118,9 @@ export const en = {
   scrollAreaFrameHint:
     "On pages where only an inner area scrolls, the full-page screenshot captures just that area. When enabled, the surrounding frame of the first screen (header, sidebar, etc.) is kept and the part below the area is appended at the end. The sidebar is not extended, so it appears only for the first screen.",
   scrollAreaFrameCheckbox: "Include the surrounding frame and the part below the area",
+  pickPaddingLabel: "Margin around a chosen part",
+  pickPaddingHint:
+    "When you choose a part of the page or a scrollable area, the screenshot is widened by this many px on every side (0 to {max}). It stops at the edges of the page and the screen.",
   keepOnScreenLabel: "Keeping the window on screen",
   keepOnScreenHint:
     "When a resize would push the window off the screen, it is moved just enough to stay on the screen; the size does not change. A window larger than the screen is aligned to the top right so the toolbar icons stay reachable. Turn this off if you want a window to span several monitors.",
@@ -172,7 +181,10 @@ export const en = {
   sizeOverDisplay: "Larger than this display ({width} x {height})",
   viewportOverDisplay:
     "With the browser frame, this is larger than this display ({width} x {height})",
-  errPickedAreaMissing: "The selected area was not found. Please choose it again."
+  errPickedAreaMissing: "The selected area was not found. Please choose it again.",
+  errElementEmpty: "The selected part has no size, so it cannot be captured.",
+  errElementNotVisible:
+    "The selected part is not on the screen. Scroll to it and choose it again."
 }
 
 export type MessageKey = keyof typeof en

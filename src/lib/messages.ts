@@ -1,5 +1,8 @@
-/** picked: ページ上でユーザーが選んだスクロール範囲（目印付きの要素）を撮る。 */
-export type CaptureMode = "visible" | "full-page" | "picked"
+/**
+ * picked: ページ上でユーザーが選んだスクロール範囲（目印付きの要素）を、中身を伸ばして撮る。
+ * element: ページ上でユーザーが選んだ要素（目印付き）の矩形を撮る。
+ */
+export type CaptureMode = "visible" | "full-page" | "picked" | "element"
 
 /**
  * download: 設定の形式で保存（受け付けた時点で応答し、結果はツールバーのバッジで知らせる）

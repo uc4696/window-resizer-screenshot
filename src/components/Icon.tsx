@@ -13,6 +13,7 @@ import click from "data-text:../../icons/click.svg"
 import clock from "data-text:../../icons/clock.svg"
 import copy from "data-text:../../icons/copy.svg"
 import download from "data-text:../../icons/download.svg"
+import element from "data-text:../../icons/element.svg"
 import plus from "data-text:../../icons/plus.svg"
 import ratio169 from "data-text:../../icons/ratio-16-9.svg"
 import ratio43 from "data-text:../../icons/ratio-4-3.svg"
@@ -37,6 +38,7 @@ const ICONS = {
   copy: stripClass(copy),
   check: stripClass(check),
   click: stripClass(click),
+  element: stripClass(element),
   clock: stripClass(clock),
   "brand-x": stripClass(brandX),
   "brand-facebook": stripClass(brandFacebook),
