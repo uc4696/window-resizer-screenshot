@@ -61,6 +61,7 @@ Plasmoの「[src directory](https://docs.plasmo.com/framework/customization/src)
 │   ├── copy-license.mjs            # Tabler Icons のライセンスをビルド成果物（ZIP）へコピー（build/package 時に自動実行）
 │   ├── install-chrome.mjs          # E2Eテスト用の Chrome for Testing を取得（CHROME_CHANNEL で指定）
 │   └── e2e-wsl.sh                  # E2Eテストを WSL2 と xvfb で実行
+├── docs/                           # 開発用の仕様と手順
 ├── tests/e2e/                      # E2Eテスト（Playwright）と共通フィクスチャ・テスト用サーバー
 ├── tests/unit/                     # 単体テスト（node:test）
 ├── playwright.config.ts            # Playwright設定

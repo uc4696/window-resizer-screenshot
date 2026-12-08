@@ -61,6 +61,7 @@ The project uses Plasmo's [src directory](https://docs.plasmo.com/framework/cust
 │   ├── copy-license.mjs            # Copies the Tabler Icons license into the build output (ZIP); runs automatically on build / package
 │   ├── install-chrome.mjs          # Downloads Chrome for Testing for E2E tests (set CHROME_CHANNEL)
 │   └── e2e-wsl.sh                  # Runs E2E tests on WSL2 with xvfb
+├── docs/                           # Developer specs and procedures (Japanese)
 ├── tests/e2e/                      # E2E tests (Playwright), shared fixtures and a test server
 ├── tests/unit/                     # Unit tests (node:test)
 ├── playwright.config.ts            # Playwright configuration
