@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 
-import { expect, type Page, type Worker } from "@playwright/test"
+import { expect, type Locator, type Page, type Worker } from "@playwright/test"
 
 /** プリセットボタン（title が「幅 x 高さ」）を取得する。 */
 export function presetButton(popup: Page, width: number, height: number) {
@@ -34,6 +34,21 @@ export async function waitForFinalStatus(popup: Page, timeout = 30_000): Promise
   const status = popup.locator(".status-text")
   await expect(status).toHaveText(/^(Saved|Resized|Error)/, { timeout })
   return status.innerText()
+}
+
+/**
+ * 押すとすぐ popup が閉じるボタン（保存・［選択］など）を押す。
+ * 拡張は押されてから十数 ms で window.close() するため、Playwright がクリック完了の応答を
+ * 受け取る前にページが閉じると「Target page, context or browser has been closed」で落ちる。
+ * ページが閉じたことによる失敗だけを成功として扱い、それ以外の失敗はそのまま投げる。
+ */
+export async function clickClosingPopup(button: Locator): Promise<void> {
+  const page = button.page()
+  try {
+    await button.click()
+  } catch (e) {
+    if (!page.isClosed()) throw e
+  }
 }
 
 /**

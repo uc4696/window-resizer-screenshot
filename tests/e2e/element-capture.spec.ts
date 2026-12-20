@@ -2,6 +2,7 @@ import type { BrowserContext } from "@playwright/test"
 
 import { expect, test, type Page } from "./fixtures"
 import {
+  clickClosingPopup,
   getDownloadRequests,
   readPngSize,
   recordDownloadRequests,
@@ -17,7 +18,7 @@ const BANNER = "Click the part to capture. ↑ / ↓ for outer / inner (Esc to c
 
 /** popup の「ページの一部」の［選択］を押して、要素選択を始める。 */
 async function startPicking(target: Page, popup: Page) {
-  await popup.getByRole("button", { name: PICK_ELEMENT }).click()
+  await clickClosingPopup(popup.getByRole("button", { name: PICK_ELEMENT }))
   await waitForPopupClosed(popup)
   await target.bringToFront()
   await expect(target.getByText(BANNER)).toBeVisible()
