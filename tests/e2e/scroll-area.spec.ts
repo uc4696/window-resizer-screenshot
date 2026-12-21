@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "./fixtures"
 import {
+  clickClosingPopup,
   getDownloadRequests,
   readPngSize,
   recordDownloadRequests,
@@ -53,7 +54,7 @@ test.describe("スクロール範囲の撮影（自動判定）", () => {
 
     const popup = await openPopup(target)
     await target.bringToFront()
-    await popup.getByRole("button", { name: DOWNLOAD_FULL }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_FULL }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
 
     // トップバー・サイドバーは含めず、範囲の幅 × 中身の高さになる
@@ -85,7 +86,7 @@ test.describe("スクロール範囲の撮影（自動判定）", () => {
     const viewport = await viewportOf(target)
     const popup = await openPopup(target)
     await target.bringToFront()
-    await popup.getByRole("button", { name: DOWNLOAD_FULL }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_FULL }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
 
     const size = readPngSize(await waitForCompletedDownload(serviceWorker))
@@ -106,7 +107,7 @@ test.describe("スクロール範囲の撮影（自動判定）", () => {
     const viewport = await viewportOf(target)
     const popup = await openPopup(target)
     await target.bringToFront()
-    await popup.getByRole("button", { name: DOWNLOAD_FULL }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_FULL }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target)).toBe("OK")
 
     const size = readPngSize(await waitForCompletedDownload(serviceWorker))
@@ -118,7 +119,7 @@ test.describe("スクロール範囲の撮影（自動判定）", () => {
 test.describe("範囲を選んで撮影", () => {
   /** popup の［選択］を押して範囲選択を開始し、一覧（.list）の中央をクリックしてメニューを出す。 */
   async function pickList(target: Page, popup: Page) {
-    await popup.getByRole("button", { name: PICK }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: PICK }))
     await waitForPopupClosed(popup)
     await target.bringToFront()
     await expect(

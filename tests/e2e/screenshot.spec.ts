@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures"
 import {
+  clickClosingPopup,
   getDownloadRequests,
   readJpegSize,
   readPngSize,
@@ -25,7 +26,7 @@ test.describe("スクリーンショット（正常系）", () => {
     await target.bringToFront()
     await recordDownloadRequests(serviceWorker)
 
-    await popup.getByRole("button", { name: DOWNLOAD_VISIBLE }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_VISIBLE }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target)).toBe("OK")
 
     // 保存先の指定は「Captures/screenshot_YYYYMMDD_HHMMSS.png」
@@ -56,7 +57,7 @@ test.describe("スクリーンショット（正常系）", () => {
     // 縦長ページがビューポートに収まっていないこと（複数タイルの撮影になること）が前提
     expect(LONG_PAGE_TOTAL_HEIGHT).toBeGreaterThan(viewport.h)
 
-    await popup.getByRole("button", { name: DOWNLOAD_FULL }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_FULL }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
 
     const filePath = await waitForCompletedDownload(serviceWorker)
@@ -83,7 +84,7 @@ test.describe("スクリーンショット（正常系）", () => {
     await target.bringToFront()
     await recordDownloadRequests(serviceWorker)
 
-    await popup.getByRole("button", { name: DOWNLOAD_VISIBLE }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_VISIBLE }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target)).toBe("OK")
     const visibleSize = readWebpSize(await waitForCompletedDownload(serviceWorker))
     expect(visibleSize.width).toBeGreaterThan(0)
@@ -91,7 +92,7 @@ test.describe("スクリーンショット（正常系）", () => {
     // 保存すると popup が閉じるので、開き直してフルページを撮る
     popup = await openPopup(target)
     await target.bringToFront()
-    await popup.getByRole("button", { name: DOWNLOAD_FULL }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_FULL }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target, 60_000)).toBe("OK")
 
     const requests = await getDownloadRequests(serviceWorker)
@@ -117,7 +118,7 @@ test.describe("スクリーンショット（正常系）", () => {
     await target.bringToFront()
     await recordDownloadRequests(serviceWorker)
 
-    await popup.getByRole("button", { name: DOWNLOAD_VISIBLE }).click()
+    await clickClosingPopup(popup.getByRole("button", { name: DOWNLOAD_VISIBLE }))
     expect(await waitForCaptureBadge(serviceWorker, popup, target)).toBe("OK")
     expect((await getDownloadRequests(serviceWorker))[0]).toMatch(
       /^Captures\/screenshot_\d{8}_\d{6}\.jpg$/

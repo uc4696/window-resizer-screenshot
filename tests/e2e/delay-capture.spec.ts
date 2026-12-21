@@ -2,6 +2,7 @@ import type { Worker } from "@playwright/test"
 
 import { expect, test, type Page } from "./fixtures"
 import {
+  clickClosingPopup,
   getDownloadRequests,
   recordDownloadRequests,
   waitForPopupClosed
@@ -75,7 +76,7 @@ test.describe("遅延撮影タイマー", () => {
     ).toBeDisabled()
 
     await target.bringToFront()
-    await visible.getByRole("button", { name: /Download/ }).click()
+    await clickClosingPopup(visible.getByRole("button", { name: /Download/ }))
     await waitForPopupClosed(popup)
     await target.bringToFront()
 
