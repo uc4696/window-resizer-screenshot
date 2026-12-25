@@ -195,7 +195,7 @@ test.describe("キーボードショートカット", () => {
     await runCommand(serviceWorker, target, "capture-element")
     await expect(
       target.getByText(
-        "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)"
+        "Click the part to capture, or drag to select an area. ↑ / ↓ for outer / inner (Esc to cancel)"
       )
     ).toBeVisible()
   })

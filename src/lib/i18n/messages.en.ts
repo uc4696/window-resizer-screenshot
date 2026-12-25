@@ -32,10 +32,10 @@ export const en = {
   captureElementLabel: "Part of page",
   captureElementButton: "Pick & capture",
   captureElementPick:
-    "Click a part of the page (a box, card, table and so on) to capture just that part",
+    "Click a part of the page (a box, card, table and so on) or drag over an area to capture just that part",
   captureElementUnavailable: "Parts of this page cannot be picked",
   elementPickerBanner:
-    "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)",
+    "Click the part to capture, or drag to select an area. ↑ / ↓ for outer / inner (Esc to cancel)",
   pickerBanner: "Click the area to capture (Esc to cancel)",
   pickerContent: "content {height}px",
   pickerSave: "Download",

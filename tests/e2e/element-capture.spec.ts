@@ -13,8 +13,9 @@ import {
 import { CARD, CARD_INNER, FRAME, LIST_CONTENT_HEIGHT, TALL_BOX } from "./test-server"
 
 const PICK_ELEMENT =
-  "Click a part of the page (a box, card, table and so on) to capture just that part"
-const BANNER = "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)"
+  "Click a part of the page (a box, card, table and so on) or drag over an area to capture just that part"
+const BANNER =
+  "Click the part to capture, or drag to select an area. ↑ / ↓ for outer / inner (Esc to cancel)"
 
 /** popup の「ページの一部」の［選択］を押して、要素選択を始める。 */
 async function startPicking(target: Page, popup: Page) {

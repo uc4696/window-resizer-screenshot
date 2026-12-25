@@ -1158,3 +1158,77 @@ export async function captureElement(
     await restoreAfterElementCapture(tabId, { scrollX, scrollY })
   }
 }
+
+/**
+ * ドラッグで囲んだ範囲（ビューポート基準の CSS px）を、画面に見えているとおりに撮る。
+ * スクロールはせず、固定ヘッダーなども隠さない。大きさは「範囲の CSS px × 拡大率」で、
+ * 選択中に表示した大きさ（element-picker の describeArea）と同じになる。
+ * @returns 指定形式の data URL
+ */
+export async function captureRegion(
+  tabId: number,
+  windowId: number,
+  region: Rect,
+  format: ImageFormat = "png"
+): Promise<string> {
+  const [{ result: view }] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: () => {
+      // メディアクエリの判定は丸められないので、二分探索で小数まで測る
+      let low = 0
+      let high = window.innerWidth + 2
+      for (let i = 0; i < 24; i++) {
+        const middle = (low + high) / 2
+        if (window.matchMedia(`(min-width: ${middle}px)`).matches) low = middle
+        else high = middle
+      }
+      return { dpr: window.devicePixelRatio || 1, exactViewportWidth: low }
+    }
+  })
+  if (!view) throw new Error(t("errPageSize"))
+  // 選択 UI が消えた画面が描かれるのを待つ
+  await wait(SCROLL_SETTLE_MS)
+  const bitmap = await createImageBitmap(dataUrlToBlob(await captureTilePng(windowId)))
+  try {
+    const realDpr = bitmap.width / view.exactViewportWidth || view.dpr
+    const area = await getDrawingArea(await chrome.tabs.get(tabId))
+    const zoom = await chrome.tabs.getZoom(tabId).catch(() => null)
+    /** 実ピクセルから画像への縮小の倍率。 */
+    const scale = area
+      ? getDrawingAreaScale(zoom, view.dpr, bitmap.width, area.actual.width)
+      : 1
+    /** CSS px から画像への倍率。ふだんは拡大率そのもの（画像の幅から求めると、丸めの分だけずれる）。 */
+    const cssToImage =
+      zoom && Math.abs(scale - zoom / view.dpr) < 1e-9 ? zoom : realDpr * scale
+    const size = {
+      width: Math.max(1, Math.round(region.width * cssToImage + 1e-4)),
+      height: Math.max(1, Math.round(region.height * cssToImage + 1e-4))
+    }
+    // 切り出す大きさは画像の大きさから逆算する（等倍のときに 1px の伸び縮みでぼけないように）
+    const source = { width: size.width / scale, height: size.height / scale }
+    const canvas = new OffscreenCanvas(size.width, size.height)
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error(t("errCanvas"))
+    ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(
+      bitmap,
+      Math.max(
+        0,
+        Math.min(Math.round(region.left * realDpr), bitmap.width - source.width)
+      ),
+      Math.max(
+        0,
+        Math.min(Math.round(region.top * realDpr), bitmap.height - source.height)
+      ),
+      source.width,
+      source.height,
+      0,
+      0,
+      size.width,
+      size.height
+    )
+    return await blobToDataUrl(await encodeCanvas(canvas, format))
+  } finally {
+    bitmap.close()
+  }
+}

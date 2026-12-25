@@ -29,10 +29,10 @@ export const ja: Record<MessageKey, string> = {
   captureElementLabel: "ページの一部",
   captureElementButton: "選んで撮る",
   captureElementPick:
-    "ページの一部（枠・カード・表など）をクリックで選んで、その部分だけを撮影します",
+    "ページの一部（枠・カード・表など）をクリックで選ぶか、ドラッグで範囲を囲んで、その部分だけを撮影します",
   captureElementUnavailable: "このページでは一部を選べません",
   elementPickerBanner:
-    "撮影する部分をクリック。↑ / ↓ で外側 / 内側へ（Esc でキャンセル）",
+    "撮影する部分をクリック、またはドラッグで範囲を囲む。↑ / ↓ で外側 / 内側へ（Esc でキャンセル）",
   pickerBanner: "撮影するスクロール付きの部分をクリック（Esc でキャンセル）",
   pickerContent: "内容 {height}px",
   pickerSave: "ダウンロード",

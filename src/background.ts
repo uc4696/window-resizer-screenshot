@@ -23,7 +23,12 @@ import {
   markReviewPromptOnUse,
   resetReviewPromptOnUpdate
 } from "~lib/review-prompt"
-import { captureElement, captureFullPage, captureVisibleTab } from "~lib/screenshot"
+import {
+  captureElement,
+  captureFullPage,
+  captureRegion,
+  captureVisibleTab
+} from "~lib/screenshot"
 import { getCustomSizes, getPresetOffsets, getSettings, getSizeMode } from "~lib/storage"
 import type { SizeMode } from "~lib/types"
 
@@ -336,16 +341,22 @@ async function handleCapture(
   const isCopy = message.action === "copy"
   const format = isCopy ? "png" : settings.imageFormat
 
-  const dataUrl =
-    message.mode === "visible"
-      ? await captureVisibleTab(tab.id, tab.windowId, format)
-      : message.mode === "element"
-        ? await captureElement(tab.id, tab.windowId, format, settings.pickPadding)
-        : await captureFullPage(tab.id, tab.windowId, format, {
-            picked: message.mode === "picked",
-            includeFrame: settings.scrollAreaIncludeFrame,
-            padding: settings.pickPadding
-          })
+  let dataUrl: string
+  if (message.mode === "visible") {
+    dataUrl = await captureVisibleTab(tab.id, tab.windowId, format)
+  } else if (message.mode === "element") {
+    dataUrl = await captureElement(tab.id, tab.windowId, format, settings.pickPadding)
+  } else if (message.mode === "region") {
+    // 囲んだとおりに撮るので、余白（pickPadding）は足さない
+    if (!message.region) throw new Error(t("errPickedAreaMissing"))
+    dataUrl = await captureRegion(tab.id, tab.windowId, message.region, format)
+  } else {
+    dataUrl = await captureFullPage(tab.id, tab.windowId, format, {
+      picked: message.mode === "picked",
+      includeFrame: settings.scrollAreaIncludeFrame,
+      padding: settings.pickPadding
+    })
+  }
 
   if (isCopy) {
     noteUseSucceeded()
