@@ -6,9 +6,11 @@
   * { margin: 0 }
   html, body { width: 1200px; height: 750px; overflow: hidden }
   .layer { position: absolute; inset: 0 }
-  #frame { position: absolute; background: #fff; border: 1px solid #c9c9c9; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); box-sizing: border-box }
-  #popup { position: absolute }
-  #tip { position: absolute; background: #202020; color: #fff; font: 15px "Segoe UI", sans-serif; padding: 3px 9px; display: none }
+  #page { position: absolute; left: 0; overflow: hidden; background: #f3f4f8 }
+  #page img { position: absolute; top: 0 }
+  #thumb { position: absolute; left: 606px; top: 377px; width: 378px; height: 196px; display: none }
+  #popup { position: absolute; box-shadow: 0 0 0 1px #c9c9c9, 0 4px 14px rgba(0, 0, 0, .22) }
+  #tip { position: absolute; background: #202020; color: #fff; font: 15px "Segoe UI", sans-serif; padding: 3px 9px; white-space: pre; display: none }
   #iconBg { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #dedbdd }
   #icon { position: absolute; width: 18px; height: 18px }
   svg { position: absolute; inset: 0 }
@@ -17,9 +19,10 @@
 <body>
 <img class="layer" id="bg">
 <canvas class="layer" id="patch" width="1200" height="750"></canvas>
-<div id="frame"></div>
+<div id="page"><img id="pageImg"></div>
+<img id="thumb">
 <img id="popup">
-<div id="tip">1920 x 1080</div>
+<div id="tip"></div>
 <div id="iconBg"></div>
 <img id="icon" src="icon32.png">
 <svg width="1200" height="750">
@@ -27,24 +30,32 @@
   <path id="mark" fill="none" stroke="rgba(122,110,240,.92)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft)" />
 </svg>
 <script>
-  // 旧画像のポップアップ部分を新しいポップアップで覆い、手描き風の注釈を描き直す。
+  // 旧画像のブラウザのツールバー（ステップ 3 はエクスプローラーも）を残し、ページの部分をデモページに
+  // 差し替えて、新しいポップアップと手描き風の注釈を重ねる。旧ポップアップと旧注釈はデモページで隠れる。
   // 位置は旧画像（1200×750）から実測した値。
   const q = new URLSearchParams(location.search)
   const lang = q.get("lang"), step = q.get("step")
   const boxes = JSON.parse(q.get("boxes"))
   const b = boxes[`${lang}-step${step}`]
-  // frame: 旧ポップアップを覆う枠 [x, y, w, h] / popup: 新ポップアップの左上 / icon: ツールバーアイコンの中心 / tip: ツールチップの左上
+  // top: ページの上端 / popup: 新ポップアップの左上 / icon: ツールバーアイコンの中心
   const S = {
-    "ja-2": { bg: "wvr-step-2.png", frame: [717, 59, 363, 676], popup: [719, 61], scale: 1.2, icon: [1059.5, 37.5], tip: [1060, 276] },
-    "en-2": { bg: "wvr-step-2-en.png", frame: [706, 70, 358, 657], popup: [709, 73], scale: 1.18, icon: [1043, 51], tip: [1052, 285] },
-    "ja-3": { bg: "wvr-step-3.png", frame: [81, 33, 361, 671], popup: [83, 36], scale: 1.19, icon: [420.5, 13.5] },
-    "en-3": { bg: "wvr-step-3-en.png", frame: [70, 42, 366, 672], popup: [73, 45], scale: 1.2, icon: [414.5, 22.5] }
+    "ja-2": { bg: "wvr-step-2.png", top: 66, popup: [719, 61], icon: [1059.5, 37.5] },
+    "en-2": { bg: "wvr-step-2-en.png", top: 80, popup: [703, 73], icon: [1043, 51] },
+    "ja-3": { bg: "wvr-step-3.png", top: 35, popup: [80, 36], icon: [420.5, 13.5] },
+    "en-3": { bg: "wvr-step-3-en.png", top: 44, popup: [74, 45], icon: [414.5, 22.5] }
   }[`${lang}-${step}`]
+  S.scale = 1.2
   bg.src = S.bg
-  Object.assign(frame.style, { left: S.frame[0] + "px", top: S.frame[1] + "px", width: S.frame[2] + "px", height: S.frame[3] + "px" })
+  // デモページは右端をブラウザの右端に合わせて置く。ステップ 3 の右端はエクスプローラーとの境のぼかしに溶かす
+  const right = step === "2" ? 1200 : 566
+  Object.assign(page.style, { top: S.top + "px", width: right + "px", height: 750 - S.top + "px" })
+  if (step === "3") page.style.maskImage = "linear-gradient(90deg, #000 545px, transparent 566px)"
+  pageImg.src = `page-${lang}.png`
+  pageImg.style.width = "1440px"
+  pageImg.style.left = right - 1440 + "px"
   Object.assign(popup.style, { left: S.popup[0] + "px", top: S.popup[1] + "px", width: b.root.w * S.scale + "px" })
   popup.src = `popup-${lang}-step${step}.png`
-  // 0.4.0 で濃くしたツールバーアイコンに差し替える（ホバー中の円の色で旧アイコンを消してから重ねる）
+  // 濃くしたツールバーアイコン（0.4.0）に差し替える（ホバー中の円の色で旧アイコンを消してから重ねる）
   Object.assign(iconBg.style, { left: S.icon[0] - 11 + "px", top: S.icon[1] - 11 + "px" })
   Object.assign(icon.style, { left: S.icon[0] - 9 + "px", top: S.icon[1] - 9 + "px" })
   const at = (box) => ({
@@ -66,22 +77,23 @@
   }
   mark.setAttribute("stroke-width", "7")
   if (step === "2") {
-    // 旧画像に焼き込まれた丸とツールチップ（ポップアップの右）を、すぐ上の何もない帯を引き伸ばして消す
-    const right = S.frame[0] + S.frame[2]
-    bg.onload = () => {
-      patch.getContext("2d").drawImage(bg, right, 170, 1200 - right, 30, right, 222, 1200 - right, 100)
+    // 英語版の旧画像の左上に残る、別のタブの題名を消す
+    if (lang === "en") bg.onload = () => {
+      const ctx = patch.getContext("2d")
+      ctx.fillStyle = "rgb(224, 226, 236)"
+      ctx.fillRect(0, 0, 128, 14)
     }
     // FHD ボタンを囲む丸
     const f = at(b.fhd)
     mark.setAttribute("d", stroke(handLoop(f.x + f.w / 2, f.y + f.h / 2, f.w / 2 + 9, f.h / 2 + 9, 1, -1.05)))
-    Object.assign(tip.style, { display: "block", left: S.tip[0] + "px", top: S.tip[1] + "px" })
+    tip.textContent = b.fhdTitle
+    Object.assign(tip.style, { display: "block", left: f.x + f.w - 6 + "px", top: f.y + f.h + 16 + "px" })
   } else {
-    // 旧画像に焼き込まれた矢印を、すぐ上の何もない帯を引き伸ばして消す
-    bg.onload = () => {
-      const ctx = patch.getContext("2d")
-      ctx.drawImage(bg, 430, 346, 176, 24, 430, 396, 176, 100) // ポップアップの右〜サムネイルの左
-      ctx.drawImage(bg, 606, 382, 44, 18, 606, 400, 44, 96) // サムネイルの上
-    }
+    // 旧画像に焼き込まれた矢印のうちデモページで隠れない所を、すぐ上の何もない帯を引き伸ばして消す
+    bg.onload = () => patch.getContext("2d").drawImage(bg, 540, 346, 66, 24, 540, 390, 66, 110)
+    // 保存した画像のサムネイルも、同じデモページにする
+    thumb.src = `page-${lang}.png`
+    thumb.style.display = "block"
     // 表示部分のダウンロードボタンを丸で囲み、そのまま一筆でエクスプローラーへ弧を描く
     const d = at(b.visibleDownload)
     const loop = handLoop(d.x + d.w / 2, d.y + d.h / 2, d.w / 2 + 8, d.h / 2 + 7, -1, 0.7)

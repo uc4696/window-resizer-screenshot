@@ -24,6 +24,8 @@
   .chip { font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4) }
   .stage { position: absolute; left: 400px; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 28px }
   .shot { border-radius: 12px; box-shadow: 0 18px 40px rgba(40, 30, 120, .22), 0 0 0 1px rgba(60, 50, 140, .12); display: block }
+  .stack { display: flex; flex-direction: column; gap: 32px }
+  .stack .shot { width: 760px }
   .fig { text-align: center }
   .fig img { width: 380px; border-radius: 12px; box-shadow: 0 10px 26px rgba(40, 30, 120, .14) }
   .fig b { display: block; margin-top: 14px; font-size: 18px; color: #3b2fb0 }
@@ -56,8 +58,8 @@
   const stages = {
     1: `<img class="shot" src="wvr-step-2${lang === "ja" ? "" : "-en"}.png" style="width:820px">`,
     3: `<img class="shot" src="picker-${lang}.png" style="width:820px">`,
-    4: `<div style="position:relative"><img class="shot" src="popup-${lang}.png" style="height:660px"></div>`,
-    5: `<img class="shot" src="options-crop-${lang}.png" style="height:690px">`
+    4: `<img class="shot" src="drag-${lang}.png" style="width:820px">`,
+    5: `<div class="stack"><img class="shot" src="format-${lang}.png"><img class="shot" src="transfer-${lang}.png"></div>`
   }
   const fig = (img, name, text) => `<div class="fig"><img src="${img}"><b>${name}</b><span>${text}</span></div>`
   const S = {
@@ -68,9 +70,9 @@
         extra: chips([...SIZES, "Custom sizes"])
       },
       2: {
-        title: "Window-based or viewport-based",
-        desc: "Choose which part of the browser gets the exact size. Viewport-based is ideal when every screenshot must be the same size.",
-        extra: "",
+        title: "The size you set is the image size",
+        desc: "Set the viewport to 1280\u00a0x\u00a0720 and the image is 1280\u00a0x\u00a0720, whatever the page zoom or OS display scale.",
+        extra: list(["Window-based resizing is there too, for matching the overall look"]),
         stage:
           fig("wvr-diagram-window.png", "Window-based", "The whole window, toolbars included") +
           fig("wvr-diagram-viewport.png", "Viewport-based", "Only the area where the page is shown")
@@ -78,17 +80,17 @@
       3: {
         title: "Capture pages that scroll inside",
         desc: "On web apps where only an inner area scrolls, the main area is detected automatically and captured to the end.",
-        extra: list(["Or click any scrollable area to download or copy just that part", "Pick any part of the page, such as a card or table, with an optional margin around it", "Optionally keep the header and sidebar around it"])
+        extra: list(["Or click any scrollable area to download or copy just that part", "Optionally keep the header and sidebar around it"])
       },
       4: {
-        title: "The size you set is the image size",
-        desc: "Set the viewport to 1280 x 720 and the image is 1280 x 720, whatever the page zoom or OS display scale.",
-        extra: list(["Keyboard shortcuts for resizing and capturing", "A 3, 5 or 10 second timer for menus that open on hover"])
+        title: "Drag over just the part you need",
+        desc: "Drag an area on the page, and only that area is downloaded or copied. The image size is shown as you drag.",
+        extra: list(["Or click a card, table or other element. Parts taller than the screen are scrolled and stitched", "Dragging captures what is visible on the screen"])
       },
       5: {
-        title: "Save it your way",
+        title: "Save it your way, even as a PDF",
         desc: "",
-        extra: list(["PNG, WebP or JPEG", "Copy to the clipboard as PNG", "Choose the save folder name", "The result appears as a badge on the toolbar icon", "Light and dark themes, English / Japanese", "Only 4 permissions. Your screenshots and settings never leave your browser"])
+        extra: list(["PNG, WebP, JPEG or PDF", "PDF puts the whole page on one long page, as an image", "Copy to the clipboard as PNG", "Export your settings to a file and import them on another computer", "Keyboard shortcuts, and a 3, 5 or 10 second timer", "Only 4 permissions. Screenshots are never sent anywhere, and custom sizes sync only if you choose"])
       }
     },
     ja: {
@@ -98,9 +100,9 @@
         extra: chips([...SIZES, "カスタムサイズ"])
       },
       2: {
-        title: "ウィンドウ基準と<br>ビューポート基準",
-        desc: "ブラウザのどこを指定のサイズにするかを選べます。画像のサイズを揃えたいときは、ビューポート基準が便利です。",
-        extra: "",
+        title: "指定したサイズが、<br>画像のサイズ",
+        desc: "ビューポートを 1280\u00a0x\u00a0720 にすれば、画像も 1280\u00a0x\u00a0720。ページの拡大率や OS の表示スケールに左右されません。",
+        extra: list(["画面全体の見た目を揃えたいときは、ウィンドウ基準も選べる"]),
         stage:
           fig("wvr-diagram-window.png", "ウィンドウ基準", "ツールバーも含めたウィンドウ全体") +
           fig("wvr-diagram-viewport.png", "ビューポート基準", "ページが表示される部分だけ")
@@ -108,17 +110,17 @@
       3: {
         title: "中だけスクロールする<br>ページも撮れる",
         desc: "Webアプリのように内側だけがスクロールするページは、メインのスクロール付きの部分を自動で見つけて最後まで撮影します。",
-        extra: list(["スクロール付きの部分をクリックで選んで、そこだけを保存・コピーすることも", "カードや表など、ページの一部も選んで撮影（周りの余白も指定可）", "周りのヘッダーやサイドバーを含めることも"])
+        extra: list(["スクロール付きの部分をクリックで選んで、そこだけを保存・コピーすることも", "周りのヘッダーやサイドバーを含めることも"])
       },
       4: {
-        title: "指定したサイズが、<br>画像のサイズ",
-        desc: "ビューポートを 1280 x 720 にすれば、画像も 1280 x 720。ページの拡大率や OS の表示スケールに左右されません。",
-        extra: list(["リサイズと撮影をキーボードショートカットで", "3・5・10秒のタイマーで、ホバーで開くメニューも撮影"])
+        title: "必要なところだけ、<br>ドラッグで囲んで撮影",
+        desc: "ページの上で範囲を囲むと、そこだけを保存・コピーできます。画像の大きさは囲みながら確かめられます。",
+        extra: list(["カードや表などは、クリックで選ぶだけ。画面より長い部分もスクロールしてつなぐ", "ドラッグで撮れるのは、画面に見えている範囲"])
       },
       5: {
-        title: "保存も思いどおりに",
+        title: "保存も思いどおりに。<br>PDF にも対応",
         desc: "",
-        extra: list(["PNG / WebP / JPEG から選べる", "クリップボードへ PNG でコピー", "保存先のフォルダ名を指定できる", "撮影の結果はツールバーのアイコンでお知らせ", "ライトとダークのテーマ、日本語と英語に対応", "権限は 4 つだけ。画像も設定もブラウザの外へ送りません"])
+        extra: list(["PNG / WebP / JPEG / PDF から選べる", "PDF は、ページ全体を画像として 1 枚の長いページに", "クリップボードへ PNG でコピー", "設定をファイルに書き出して、別のパソコンで読み込める", "キーボードショートカットと、3・5・10秒のタイマー", "権限は 4 つだけ。画像は外部へ送らず、カスタムサイズの同期も選んだときだけ"])
       }
     }
   }[lang][n]
