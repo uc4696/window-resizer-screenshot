@@ -31,10 +31,10 @@ Injects scripts into the current tab (granted via activeTab) to: read the displa
 ### storage
 
 ```text
-Stores the user's settings locally (or in Chrome sync if the user chooses): custom sizes, preset offsets, save folder name, file format, language, theme, the last selected size mode, the capture timer, the custom sizes assigned to shortcut slots, and capture options. The user can export these settings to a file on their computer and import such a file; the file is created and read locally. Also stores locally the installation date and whether the store rating request was answered, and keeps the last requested viewport size for each window in chrome.storage.session until the browser is closed. Nothing is sent to external servers.
+Stores the user's settings locally: preset offsets, save folder name, file format, language, theme, the last selected size mode, the capture timer, the custom sizes assigned to shortcut slots, and capture options. Custom sizes are also stored locally by default; only if the user chooses sync, they are stored in chrome.storage.sync and synced through the user's Google Account. The user can export these settings to a file on their computer and import such a file; the file is created and read locally. Also stores locally the installation date and whether the store rating request was answered, and keeps the last requested viewport size for each window in chrome.storage.session until the browser is closed. Screenshots are never stored here, and nothing is sent to the developer or any other server.
 ```
 
-（訳）ユーザーの設定（カスタムサイズ、プリセットのオフセット、保存先フォルダ名、保存形式、言語、テーマ、最後に選んだサイズ基準、タイマーの秒数、ショートカットの枠に割り当てたカスタムサイズ、撮影のオプション）をローカル（ユーザーが選べば Chrome の同期領域）に保存する。ユーザーはこの設定を PC のファイルに書き出し、読み込める（ファイルの作成と読み取りは PC の中だけで行う）。あわせて、インストール日時とストアの評価のお願いへの回答をローカルに保存し、ウィンドウごとに最後に指定したビューポートのサイズをブラウザを閉じるまで chrome.storage.session に持つ。外部サーバーへは送信しない。
+（訳）ユーザーの設定（プリセットのオフセット、保存先フォルダ名、保存形式、言語、テーマ、最後に選んだサイズ基準、タイマーの秒数、ショートカットの枠に割り当てたカスタムサイズ、撮影のオプション）をローカルに保存する。カスタムサイズも既定ではローカルに保存し、ユーザーが同期を選んだときだけ chrome.storage.sync に保存して、ユーザーの Google アカウントで同期する。ユーザーはこの設定を PC のファイルに書き出し、読み込める（ファイルの作成と読み取りは PC の中だけで行う）。あわせて、インストール日時とストアの評価のお願いへの回答をローカルに保存し、ウィンドウごとに最後に指定したビューポートのサイズをブラウザを閉じるまで chrome.storage.session に持つ。スクリーンショットはここに保存しない。開発者やほかのサーバーへは何も送信しない。
 
 ### downloads
 

@@ -42,7 +42,8 @@ With a single click, you can switch the screen (window/viewport) to your target 
 
 ◆ Privacy & Permissions
 - Works with only the minimum required permissions (activeTab / scripting / storage / downloads).
-- Your captures and settings are never sent to any external server.
+- Your captures are never sent anywhere.
+- Your settings are stored in your browser. Only custom sizes can sync through your Google Account, and only if you choose sync as their storage.
 
 [Notes]
 - Screenshots cover the web page content inside the tab only. The full window, including the browser toolbar and OS title bar, cannot be captured.
