@@ -565,8 +565,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  /* 行のアイコンを見出しの文字の始まり（アイコン 14px + 間 6px）にそろえる */
-  padding-left: 20px;
+  /* 見出しに属して見える程度に、少しだけ字下げする */
+  padding-left: 8px;
 }
 
 .capture-scope {

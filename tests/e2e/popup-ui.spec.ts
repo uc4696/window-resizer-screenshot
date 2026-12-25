@@ -69,16 +69,16 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
       return { left: r.left, right: r.right }
     })
     expect(pickBox).toEqual({ left: boxes[0].left, right: boxes[2].right })
-    // 行のアイコンは見出しの文字の始まりにそろう
+    // 行のアイコンは縦にそろい、見出しのアイコンから 8px だけ字下げする
     const starts = await popup.evaluate(() =>
       [
-        ".capture-section .section-title > span:last-child",
+        ".capture-section .section-title .ui-icon",
         ...["visible", "full-page", "element"].map(
           (mode) => `[data-capture-mode="${mode}"] .ui-icon`
         )
       ].map((s) => Math.round(document.querySelector(s)!.getBoundingClientRect().left))
     )
-    expect(new Set(starts).size).toBe(1)
+    expect(starts.slice(1).map((left) => left - starts[0])).toEqual([8, 8, 8])
   })
 
   test("すべてのアイコンボタン・共有ボタンに title と aria-label があり、色は currentColor で指定される", async ({
