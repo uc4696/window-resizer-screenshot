@@ -18,7 +18,6 @@ export const ja: Record<MessageKey, string> = {
   captureVisibleCopy: "表示部分のスクリーンショットをクリップボードにコピー",
   captureFullPageDownload: "ページ全体のスクリーンショットをダウンロード",
   captureFullPageCopy: "ページ全体のスクリーンショットをクリップボードにコピー",
-  captureDelayTitle: "タイマー",
   captureDelayLabel:
     "タイマー: ダウンロードを押してから数秒後に撮影します。その間にメニューなどを開けます",
   captureDelayNone: "なし",
@@ -28,6 +27,7 @@ export const ja: Record<MessageKey, string> = {
   capturePick: "一覧など、枠の中だけスクロールする部分を選んで、全体を撮影します",
   capturePickUnavailable: "このページには、枠の中だけスクロールする部分がありません",
   captureElementLabel: "ページの一部",
+  captureElementButton: "選んで撮る",
   captureElementPick:
     "ページの一部（枠・カード・表など）をクリックで選んで、その部分だけを撮影します",
   captureElementUnavailable: "このページでは一部を選べません",
@@ -41,6 +41,7 @@ export const ja: Record<MessageKey, string> = {
   statusCopied: "クリップボードにコピーしました。",
   errClipboard: "クリップボードへのコピーに失敗しました。",
   openSettings: "設定を開く（言語、テーマ、保存先など）",
+  shareOpen: "この拡張機能を共有する",
   shareOnTitle: "この拡張機能を{name}で共有する（投稿画面が開きます）",
   shareText:
     "「このサイズだとどう見える？」をすぐ確認。\nウィンドウ/ビューポートのリサイズもページ全体スクショもこれ1つ📸",
@@ -62,6 +63,10 @@ export const ja: Record<MessageKey, string> = {
   offsetBadgeTitle: "適用時の補正値",
   edit: "編集",
   delete: "削除",
+  customManageOpen: "カスタムサイズを編集・削除",
+  customManageClose: "編集・削除を終える",
+  customShowMore: "ほか {n} 件を表示",
+  customShowLess: "表示を減らす",
 
   // ---- custom size manager ----
   customToggleClose: "フォームを閉じる",

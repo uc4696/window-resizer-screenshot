@@ -1,4 +1,3 @@
-import { Icon, type IconName } from "~components/Icon"
 import { useI18n } from "~lib/i18n/useI18n"
 import { formatOffset } from "~lib/offset"
 import { exceedsDisplay } from "~lib/placement"
@@ -24,24 +23,12 @@ interface PresetGridProps {
   disabled?: boolean
 }
 
-/** アスペクト比ごとの見出しのアイコン。 */
-const GROUP_ICONS: Record<string, IconName> = {
-  "16-9": "ratio-16-9",
-  "4-3": "ratio-4-3"
-}
-
 /** プリセットのアイコン。どの比率も同じ大きさの面に、短い名前（720p など）を書く。 */
 function PresetScreen({ text }: { text: string }) {
   return (
-    <svg
-      className="preset-screen"
-      viewBox="0 0 65 30"
-      width="100%"
-      height={30}
-      aria-hidden="true"
-    >
-      <rect width={65} height={30} />
-      <text x={32.5} y={15} textAnchor="middle" dominantBaseline="central">
+    <svg className="preset-screen" width="100%" height={28} aria-hidden="true">
+      <rect width="100%" height="100%" />
+      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central">
         {text}
       </text>
     </svg>
@@ -63,11 +50,15 @@ export function PresetGrid({
     <div className="preset-groups">
       {groups.map((group) => {
         return (
-          <div key={group.id} className="preset-group">
-            <p className="preset-group-title">
-              <Icon name={GROUP_ICONS[group.id]} size={14} />
-              <span>{t(group.labelKey)}</span>
-            </p>
+          <div
+            key={group.id}
+            className="preset-group"
+            role="group"
+            aria-label={t(group.labelKey)}
+          >
+            <span className="preset-group-label" title={t(group.labelKey)}>
+              {group.short}
+            </span>
             <div className="preset-grid">
               {group.presets.map((preset) => {
                 const offset = offsets[preset.id]?.[mode]

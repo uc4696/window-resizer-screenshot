@@ -65,7 +65,7 @@ test.describe("遅延撮影タイマー", () => {
     await recordDownloadRequests(serviceWorker)
     await recordBadges(serviceWorker)
 
-    await popup.getByRole("radio", { name: "3s" }).click()
+    await popup.locator(".delay-select").selectOption("3")
     // タイマーではコピーと範囲選択を使えない
     const visible = popup.locator('.capture-row[data-capture-mode="visible"]')
     await expect(visible.getByRole("button", { name: /Copy/ })).toBeDisabled()
@@ -95,17 +95,17 @@ test.describe("遅延撮影タイマー", () => {
   }) => {
     const target = await openTarget("/")
     let popup = await openPopup(target)
-    await expect(popup.getByRole("radio", { name: "Off" })).toBeChecked()
-    await popup.getByRole("radio", { name: "10s" }).click()
+    await expect(popup.locator(".delay-select")).toHaveValue("0")
+    await popup.locator(".delay-select").selectOption("10")
     await popup.close()
 
     popup = await openPopup(target)
-    await expect(popup.getByRole("radio", { name: "10s" })).toBeChecked()
-    await popup.getByRole("radio", { name: "Off" }).click()
+    await expect(popup.locator(".delay-select")).toHaveValue("10")
+    await popup.locator(".delay-select").selectOption("0")
     await popup.close()
 
     popup = await openPopup(target)
-    await expect(popup.getByRole("radio", { name: "Off" })).toBeChecked()
+    await expect(popup.locator(".delay-select")).toHaveValue("0")
   })
 
   test("ショートカット: 3秒待って表示部分を保存する", async ({

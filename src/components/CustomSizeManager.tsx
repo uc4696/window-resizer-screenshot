@@ -126,96 +126,92 @@ export function CustomSizeManager({
     resetForm()
   }
 
+  if (!open) return null
+
   return (
-    <div className="custom-size-manager">
-      {open && (
-        <div className="custom-size-panel" ref={panelRef}>
-          <div className="custom-size-form">
-            <p className="form-title">
-              {editingId ? t("formTitleEdit") : t("formTitleAdd")}
-            </p>
-            <input
-              className="text-input"
-              placeholder={t("namePlaceholder")}
-              value={label ?? defaultName}
-              onFocus={(e) => e.target.select()}
-              onChange={(e) => setLabel(e.target.value)}
-            />
+    <div className="custom-size-panel" ref={panelRef}>
+      <div className="custom-size-form">
+        <p className="form-title">{editingId ? t("formTitleEdit") : t("formTitleAdd")}</p>
+        <input
+          className="text-input"
+          placeholder={t("namePlaceholder")}
+          value={label ?? defaultName}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => setLabel(e.target.value)}
+        />
+        <div className="wh-row">
+          <input
+            className="text-input wh-input"
+            type="number"
+            placeholder={t("widthPlaceholder")}
+            value={width}
+            onChange={(e) => setWidth(e.target.value)}
+          />
+          <span className="wh-sep">×</span>
+          <input
+            className="text-input wh-input"
+            type="number"
+            placeholder={t("heightPlaceholder")}
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+          />
+        </div>
+
+        {mode === "window" && (
+          <div className="offset-section">
+            <span className="offset-label">{t("offsetLabel")}</span>
             <div className="wh-row">
               <input
                 className="text-input wh-input"
                 type="number"
-                placeholder={t("widthPlaceholder")}
-                value={width}
-                onChange={(e) => setWidth(e.target.value)}
+                placeholder={t("offsetWidthPlaceholder")}
+                value={offsetWidth}
+                onChange={(e) => setOffsetWidth(e.target.value)}
               />
-              <span className="wh-sep">×</span>
+              <span className="wh-sep">/</span>
               <input
                 className="text-input wh-input"
                 type="number"
-                placeholder={t("heightPlaceholder")}
-                value={height}
-                onChange={(e) => setHeight(e.target.value)}
+                placeholder={t("offsetHeightPlaceholder")}
+                value={offsetHeight}
+                onChange={(e) => setOffsetHeight(e.target.value)}
               />
             </div>
-
-            {mode === "window" && (
-              <div className="offset-section">
-                <span className="offset-label">{t("offsetLabel")}</span>
-                <div className="wh-row">
-                  <input
-                    className="text-input wh-input"
-                    type="number"
-                    placeholder={t("offsetWidthPlaceholder")}
-                    value={offsetWidth}
-                    onChange={(e) => setOffsetWidth(e.target.value)}
-                  />
-                  <span className="wh-sep">/</span>
-                  <input
-                    className="text-input wh-input"
-                    type="number"
-                    placeholder={t("offsetHeightPlaceholder")}
-                    value={offsetHeight}
-                    onChange={(e) => setOffsetHeight(e.target.value)}
-                  />
-                </div>
-                <p className="hint-text">{t("offsetHint")}</p>
-              </div>
-            )}
-
-            {error && <p className="error-text">{error}</p>}
-            <p className="hint-text">
-              {t("displayHint", { width: display.width, height: display.height })}
-            </p>
-            <div className="form-actions">
-              {editingId && (
-                <button
-                  type="button"
-                  className="form-secondary-button"
-                  onClick={onCancelEdit}
-                >
-                  {t("cancel")}
-                </button>
-              )}
-              <button
-                type="button"
-                className="form-secondary-button"
-                disabled={currentSize.width === 0}
-                onClick={() => {
-                  setWidth(String(currentSize.width))
-                  setHeight(String(currentSize.height))
-                  setError(null)
-                }}
-              >
-                {t("useCurrentSize")}
-              </button>
-              <button type="button" className="primary-button" onClick={handleSubmit}>
-                {editingId ? t("update") : t("add")}
-              </button>
-            </div>
+            <p className="hint-text">{t("offsetHint")}</p>
           </div>
+        )}
+
+        {error && <p className="error-text">{error}</p>}
+        <p className="hint-text">
+          {t("displayHint", { width: display.width, height: display.height })}
+        </p>
+        <div className="form-actions">
+          {editingId && (
+            <button
+              type="button"
+              className="form-secondary-button"
+              onClick={onCancelEdit}
+            >
+              {t("cancel")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="form-secondary-button"
+            disabled={currentSize.width === 0}
+            onClick={() => {
+              setWidth(String(currentSize.width))
+              setHeight(String(currentSize.height))
+              setError(null)
+            }}
+          >
+            {t("useCurrentSize")}
+          </button>
+          <button type="button" className="primary-button" onClick={handleSubmit}>
+            {editingId ? t("update") : t("add")}
+          </button>
         </div>
-      )}
+      </div>
     </div>
   )
 }

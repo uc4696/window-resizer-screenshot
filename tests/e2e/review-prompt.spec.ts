@@ -105,7 +105,7 @@ test.describe("評価のお願い", () => {
     ])
     // 見出しのすぐ下に大きく出し、本来の中身を押し下げる
     const heights = await prompt.evaluate((el) => {
-      const below = document.querySelector(".current-size-section") as HTMLElement
+      const below = document.querySelector(".resize-section") as HTMLElement
       return {
         height: el.getBoundingClientRect().height,
         pushed: el.getBoundingClientRect().bottom <= below.getBoundingClientRect().top

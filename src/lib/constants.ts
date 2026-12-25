@@ -34,6 +34,7 @@ export const PRESET_GROUPS: PresetGroup[] = [
   {
     id: "16-9",
     labelKey: "presetGroup169",
+    short: "16:9",
     presets: [
       { id: "hd", short: "720p", label: "HD (1280×720)", width: 1280, height: 720 },
       { id: "wxga", short: "768p", label: "WXGA (1366×768)", width: 1366, height: 768 },
@@ -44,6 +45,7 @@ export const PRESET_GROUPS: PresetGroup[] = [
   {
     id: "4-3",
     labelKey: "presetGroup43",
+    short: "4:3",
     presets: [
       { id: "vga", short: "VGA", label: "VGA (640×480)", width: 640, height: 480 },
       { id: "svga", short: "SVGA", label: "SVGA (800×600)", width: 800, height: 600 },

@@ -21,7 +21,6 @@ export const en = {
   captureVisibleCopy: "Copy screenshot of visible area to clipboard",
   captureFullPageDownload: "Download screenshot of full page",
   captureFullPageCopy: "Copy screenshot of full page to clipboard",
-  captureDelayTitle: "Timer",
   captureDelayLabel:
     "Timer: captures a few seconds after you press download, so you can open a menu first",
   captureDelayNone: "Off",
@@ -31,6 +30,7 @@ export const en = {
   capturePick: "Capture all of a section that scrolls on its own, such as a list",
   capturePickUnavailable: "This page has no section that scrolls on its own",
   captureElementLabel: "Part of page",
+  captureElementButton: "Pick & capture",
   captureElementPick:
     "Click a part of the page (a box, card, table and so on) to capture just that part",
   captureElementUnavailable: "Parts of this page cannot be picked",
@@ -44,6 +44,7 @@ export const en = {
   statusCopied: "Copied to clipboard.",
   errClipboard: "Failed to copy to the clipboard.",
   openSettings: "Open settings (language, theme, save folder and more)",
+  shareOpen: "Share this extension",
   shareOnTitle: "Share this extension on {name} (opens the post screen)",
   shareText:
     "Check how your page looks at any size, instantly.\nResize the window/viewport and capture full-page screenshots, all in one extension 📸",
@@ -65,6 +66,10 @@ export const en = {
   offsetBadgeTitle: "Correction applied on resize",
   edit: "Edit",
   delete: "Delete",
+  customManageOpen: "Edit or delete custom sizes",
+  customManageClose: "Finish editing custom sizes",
+  customShowMore: "Show {n} more",
+  customShowLess: "Show less",
 
   // ---- custom size manager ----
   customToggleClose: "Close the form",

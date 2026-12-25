@@ -6,8 +6,8 @@ import { CustomSizeManager } from "~components/CustomSizeManager"
 import { Icon } from "~components/Icon"
 import { PresetGrid } from "~components/PresetGrid"
 import { ReviewPrompt } from "~components/ReviewPrompt"
-import { ShareButtons } from "~components/ShareButton"
-import { SupportLink } from "~components/SupportLink"
+import { ShareMenu } from "~components/ShareButton"
+import { SupportBanner } from "~components/SupportLink"
 import { PRESET_GROUPS } from "~lib/constants"
 import { I18nProvider, useI18n } from "~lib/i18n/useI18n"
 import { resolveCurrentSize } from "~lib/placement"
@@ -61,6 +61,12 @@ function SizeValue({ size }: { size: DisplayBounds }) {
   )
 }
 
+/** 基準のボタンのツールチップ。見た目では省いている今のサイズの説明も入れる。 */
+function modeTitle(description: string, sizeLabel: string, size: DisplayBounds): string {
+  if (size.width === 0) return description
+  return `${description}\n${sizeLabel}: ${size.width} x ${size.height}`
+}
+
 function PopupContent() {
   const { t } = useI18n()
   const [mode, setMode] = useState<SizeMode>("window")
@@ -78,6 +84,10 @@ function PopupContent() {
   const [statusQuiet, setStatusQuiet] = useState(false)
   const [busy, setBusy] = useState(false)
   const [customSizeOpen, setCustomSizeOpen] = useState(false)
+  /** カスタムサイズの編集・削除のボタンを出しているか。 */
+  const [managingCustomSizes, setManagingCustomSizes] = useState(false)
+  /** カスタムサイズの 5 件目からも見せているか。 */
+  const [customSizesExpanded, setCustomSizesExpanded] = useState(false)
   const [editingCustomSizeId, setEditingCustomSizeId] = useState<string | null>(null)
 
   function setStatus(text: string | null, quiet = false) {
@@ -118,6 +128,7 @@ function PopupContent() {
   function changeMode(next: SizeMode) {
     setMode(next)
     setEditingCustomSizeId(null)
+    setManagingCustomSizes(false)
     void setSizeMode(next)
   }
 
@@ -149,6 +160,8 @@ function PopupContent() {
   }
 
   async function handleAddCustomSize(size: CustomSize) {
+    // 足したサイズが「ほか N 件」に隠れないように開く
+    if (!customSizes.some((s) => s.id === size.id)) setCustomSizesExpanded(true)
     const list = await addCustomSize(size)
     setCustomSizes(list)
     setEditingCustomSizeId(null)
@@ -160,6 +173,8 @@ function PopupContent() {
     }
     const list = await removeCustomSize(id)
     setCustomSizes(list)
+    // 全部消したら終える（次に足したときに、編集・削除のボタンが出たままにならないように）
+    if (!list.some((s) => s.mode === mode)) setManagingCustomSizes(false)
   }
 
   /** ペンアイコン押下時：カスタムサイズ設定のアコーディオンを開いてから編集状態にする。 */
@@ -172,6 +187,15 @@ function PopupContent() {
   function toggleCustomForm() {
     if (customSizeOpen) setEditingCustomSizeId(null)
     setCustomSizeOpen(!customSizeOpen)
+  }
+
+  /** 見出しの鉛筆で編集・削除のボタンを出し入れする。しまうときは編集中のフォームも閉じる。 */
+  function toggleManaging() {
+    if (managingCustomSizes && editingCustomSizeId !== null) {
+      setEditingCustomSizeId(null)
+      setCustomSizeOpen(false)
+    }
+    setManagingCustomSizes(!managingCustomSizes)
   }
 
   function handleCancelEditCustomSize() {
@@ -191,75 +215,85 @@ function PopupContent() {
 
       <ReviewPrompt />
 
-      {/* 今のサイズは見るだけ。押せる要素と区別するため、薄い背景だけで枠線を付けない */}
-      <section className="current-size-section">
-        <div className="size-item" title={t("currentWindowSize")}>
-          <Icon name="app-window" size={15} />
-          <SizeValue size={windowSize} />
+      {/* 白い枠 1: リサイズ */}
+      <section className="popup-box resize-section">
+        <div className="mode-toggle">
+          <button
+            type="button"
+            className={`mode-button ${mode === "window" ? "active" : ""}`}
+            aria-label={t("modeWindow")}
+            aria-pressed={mode === "window"}
+            title={modeTitle(t("modeWindowTitle"), t("currentWindowSize"), windowSize)}
+            onClick={() => changeMode("window")}
+          >
+            <span className="mode-name">
+              <Icon name="app-window" size={14} />
+              <span>{t("modeWindowShort")}</span>
+            </span>
+            <SizeValue size={windowSize} />
+          </button>
+          <button
+            type="button"
+            className={`mode-button ${mode === "viewport" ? "active" : ""}`}
+            aria-label={t("modeViewport")}
+            aria-pressed={mode === "viewport"}
+            title={modeTitle(
+              t("modeViewportTitle"),
+              t("currentViewportSize"),
+              viewportSize
+            )}
+            onClick={() => changeMode("viewport")}
+          >
+            <span className="mode-name">
+              <Icon name="viewport-wide" size={14} />
+              <span>{t("modeViewportShort")}</span>
+            </span>
+            <SizeValue size={viewportSize} />
+          </button>
         </div>
-        <div className="size-item" title={t("currentViewportSize")}>
-          <Icon name="viewport-wide" size={15} />
-          <SizeValue size={viewportSize} />
-        </div>
+
+        <PresetGrid
+          groups={PRESET_GROUPS}
+          offsets={presetOffsets}
+          mode={mode}
+          currentSize={currentSize}
+          display={display}
+          frame={frame}
+          onSelect={applySize}
+          disabled={busy}
+        />
+
+        <CustomSizeList
+          mode={mode}
+          customSizes={customSizes}
+          currentSize={currentSize}
+          display={display}
+          frame={frame}
+          editingId={editingCustomSizeId}
+          formOpen={customSizeOpen}
+          managing={managingCustomSizes}
+          expanded={customSizesExpanded}
+          onToggleForm={toggleCustomForm}
+          onToggleManaging={toggleManaging}
+          onToggleExpanded={() => setCustomSizesExpanded(!customSizesExpanded)}
+          onApply={applySize}
+          onEdit={handleEditCustomSize}
+          onRemove={handleRemoveCustomSize}
+        />
+
+        <CustomSizeManager
+          mode={mode}
+          display={display}
+          currentSize={currentSize}
+          customSizes={customSizes}
+          open={customSizeOpen}
+          editingSize={customSizes.find((s) => s.id === editingCustomSizeId) ?? null}
+          onAdd={handleAddCustomSize}
+          onCancelEdit={handleCancelEditCustomSize}
+        />
       </section>
 
-      <div className="mode-toggle">
-        <button
-          className={`mode-button ${mode === "window" ? "active" : ""}`}
-          aria-label={t("modeWindow")}
-          title={t("modeWindowTitle")}
-          onClick={() => changeMode("window")}
-        >
-          <Icon name="app-window" size={14} />
-          <span>{t("modeWindowShort")}</span>
-        </button>
-        <button
-          className={`mode-button ${mode === "viewport" ? "active" : ""}`}
-          aria-label={t("modeViewport")}
-          title={t("modeViewportTitle")}
-          onClick={() => changeMode("viewport")}
-        >
-          <Icon name="viewport-wide" size={14} />
-          <span>{t("modeViewportShort")}</span>
-        </button>
-      </div>
-
-      <PresetGrid
-        groups={PRESET_GROUPS}
-        offsets={presetOffsets}
-        mode={mode}
-        currentSize={currentSize}
-        display={display}
-        frame={frame}
-        onSelect={applySize}
-        disabled={busy}
-      />
-
-      <CustomSizeList
-        mode={mode}
-        customSizes={customSizes}
-        currentSize={currentSize}
-        display={display}
-        frame={frame}
-        editingId={editingCustomSizeId}
-        formOpen={customSizeOpen}
-        onToggleForm={toggleCustomForm}
-        onApply={applySize}
-        onEdit={handleEditCustomSize}
-        onRemove={handleRemoveCustomSize}
-      />
-
-      <CustomSizeManager
-        mode={mode}
-        display={display}
-        currentSize={currentSize}
-        customSizes={customSizes}
-        open={customSizeOpen}
-        editingSize={customSizes.find((s) => s.id === editingCustomSizeId) ?? null}
-        onAdd={handleAddCustomSize}
-        onCancelEdit={handleCancelEditCustomSize}
-      />
-
+      {/* 白い枠 2: 撮影 */}
       <CaptureSection busy={busy} onBusyChange={setBusy} onStatus={setStatus} />
 
       {/* 空のときは場所を取らない（エラーや撮影中のときだけ出る） */}
@@ -271,22 +305,21 @@ function PopupContent() {
         {status}
       </p>
 
-      <SupportLink />
-
-      {/* 左に共有先（これから増やせる）、右に設定 */}
+      {/* 左に寄付、右に共有と設定 */}
       <div className="popup-footer-row">
+        <SupportBanner />
         <div className="footer-links">
-          <ShareButtons />
+          <ShareMenu />
+          <button
+            type="button"
+            className="footer-icon-button options-link"
+            title={t("openSettings")}
+            aria-label={t("openSettings")}
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            <Icon name="settings" size={16} />
+          </button>
         </div>
-        <button
-          type="button"
-          className="footer-icon-button options-link"
-          title={t("openSettings")}
-          aria-label={t("openSettings")}
-          onClick={() => chrome.runtime.openOptionsPage()}
-        >
-          <Icon name="settings" size={16} />
-        </button>
       </div>
     </main>
   )
