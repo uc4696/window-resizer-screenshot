@@ -118,7 +118,7 @@ export const en = {
     "Name of the folder created under your Downloads folder (e.g. Downloads/Captures/...).",
   imageFormatLabel: "Default screenshot format",
   imageFormatHint:
-    "Format used when downloading screenshots. Copying to the clipboard always uses PNG.",
+    "Format used when downloading screenshots. Copying to the clipboard always uses PNG. PDF puts the image on one long page (very long pages are split); its text cannot be selected or searched.",
   scrollAreaFrameLabel: "Capturing a scrollable area",
   scrollAreaFrameHint:
     "On pages where only an inner area scrolls, the full-page screenshot captures just that area. When enabled, the surrounding frame of the first screen (header, sidebar, etc.) is kept and the part below the area is appended at the end. The sidebar is not extended, so it appears only for the first screen.",

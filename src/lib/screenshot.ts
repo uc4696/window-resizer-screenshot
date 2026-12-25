@@ -7,6 +7,7 @@ import {
   type Rect
 } from "./element-geometry"
 import { t } from "./i18n"
+import { buildPdf, splitPages, type PdfPage } from "./pdf"
 import { getDrawingArea } from "./resize"
 import type { ImageFormat } from "./types"
 
@@ -20,6 +21,49 @@ async function captureTilePng(windowId: number): Promise<string> {
   return chrome.tabs.captureVisibleTab(windowId, { format: "png" })
 }
 
+/** PDF に入れる画素を、一度に何行ずつ読むか（大きな画像でメモリーを使いすぎないように分ける）。 */
+const PDF_STRIP_ROWS = 256
+
+/** キャンバスの top から height 行分を、RGB の zlib 圧縮（劣化なし）にする。 */
+async function deflateRgb(
+  ctx: OffscreenCanvasRenderingContext2D,
+  top: number,
+  height: number
+): Promise<Uint8Array> {
+  const width = ctx.canvas.width
+  const { readable, writable } = new CompressionStream("deflate")
+  const compressed = new Response(readable).arrayBuffer()
+  const writer = writable.getWriter()
+  for (let y = top; y < top + height; y += PDF_STRIP_ROWS) {
+    const rows = Math.min(PDF_STRIP_ROWS, top + height - y)
+    const rgba = ctx.getImageData(0, y, width, rows).data
+    const rgb = new Uint8Array(width * rows * 3)
+    for (let from = 0, to = 0; from < rgba.length; from += 4, to += 3) {
+      rgb[to] = rgba[from]
+      rgb[to + 1] = rgba[from + 1]
+      rgb[to + 2] = rgba[from + 2]
+    }
+    await writer.write(rgb)
+  }
+  await writer.close()
+  return new Uint8Array(await compressed)
+}
+
+/**
+ * キャンバスを PDF にする。画像は劣化なしで入れる（文字の多いページは JPEG や PNG より小さくなる）。
+ * Chrome の PNG は常に透明度つき（RGBA）で、そのままでは PDF に入れられないので、画素から圧縮し直す。
+ */
+async function encodePdf(canvas: OffscreenCanvas): Promise<Blob> {
+  const ctx = canvas.getContext("2d")
+  if (!ctx) throw new Error(t("errCanvas"))
+  const pages: PdfPage[] = []
+  for (const { top, height } of splitPages(canvas.width, canvas.height)) {
+    const data = await deflateRgb(ctx, top, height)
+    pages.push({ width: canvas.width, height, data })
+  }
+  return new Blob([buildPdf(pages) as BlobPart], { type: IMAGE_MIME_TYPES.pdf })
+}
+
 /** キャンバスを指定形式の Blob にエンコードする。 */
 async function encodeCanvas(canvas: OffscreenCanvas, format: ImageFormat): Promise<Blob> {
   if (format === "jpeg") {
@@ -31,6 +75,7 @@ async function encodeCanvas(canvas: OffscreenCanvas, format: ImageFormat): Promi
   if (format === "webp") {
     return canvas.convertToBlob({ type: IMAGE_MIME_TYPES.webp, quality: WEBP_QUALITY })
   }
+  if (format === "pdf") return encodePdf(canvas)
   return canvas.convertToBlob({ type: IMAGE_MIME_TYPES.png })
 }
 

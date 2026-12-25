@@ -51,6 +51,14 @@ initTheme()
 /** 「設定を保存しました」を出しておく時間（ms）。 */
 const SAVED_TOAST_MS = 2000
 
+/** 画面に出す形式の名前。 */
+const IMAGE_FORMAT_NAMES: Record<ImageFormat, string> = {
+  png: "PNG",
+  webp: "WebP",
+  jpeg: "JPEG",
+  pdf: "PDF"
+}
+
 const OFFSET_MODES: { mode: SizeMode; labelKey: "modeWindow" | "modeViewport" }[] = [
   { mode: "window", labelKey: "modeWindow" },
   { mode: "viewport", labelKey: "modeViewport" }
@@ -387,7 +395,7 @@ function OptionsContent() {
                 checked={settings.imageFormat === format}
                 onChange={() => handleImageFormatChange(format)}
               />
-              {format === "jpeg" ? "JPEG" : format === "webp" ? "WebP" : "PNG"}
+              {IMAGE_FORMAT_NAMES[format]}
             </label>
           ))}
         </div>

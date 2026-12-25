@@ -8,8 +8,8 @@ export type LanguageSetting = "auto" | "ja" | "en"
 /** 画面のテーマ。auto はブラウザ（OS）の設定に従う。 */
 export type ThemeSetting = "auto" | "light" | "dark"
 
-/** スクリーンショットの保存形式。 */
-export type ImageFormat = "png" | "webp" | "jpeg"
+/** スクリーンショットの保存形式。pdf は画像を 1 枚の長いページに入れたもの。 */
+export type ImageFormat = "png" | "webp" | "jpeg" | "pdf"
 
 export interface SizePreset {
   id: string

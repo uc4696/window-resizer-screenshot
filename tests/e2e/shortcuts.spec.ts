@@ -1,7 +1,13 @@
 import type { Worker } from "@playwright/test"
 
 import { expect, test, type Page } from "./fixtures"
-import { getDownloadRequests, getWindowSize, recordDownloadRequests } from "./helpers"
+import {
+  getDownloadRequests,
+  getWindowSize,
+  readPdf,
+  recordDownloadRequests,
+  waitForCompletedDownload
+} from "./helpers"
 
 /**
  * ショートカットの処理を呼ぶ。キー操作そのものは自動テストでは送れないので、
@@ -188,6 +194,27 @@ test.describe("キーボードショートカット", () => {
     const short = await openTarget("/")
     await runCommand(serviceWorker, short, "capture-pick")
     await expect.poll(() => getBadge(serviceWorker, short)).toBe("!")
+  })
+
+  test("保存形式が PDF なら、ショートカットの撮影も PDF で保存する", async ({
+    openTarget,
+    serviceWorker
+  }) => {
+    await serviceWorker.evaluate(() =>
+      chrome.storage.local.set({ settings: JSON.stringify({ imageFormat: "pdf" }) })
+    )
+    const target = await openTarget("/long")
+    await recordDownloadRequests(serviceWorker)
+    await runCommand(serviceWorker, target, "capture-visible-download")
+    await expect.poll(() => getBadge(serviceWorker, target)).toBe("OK")
+    expect((await getDownloadRequests(serviceWorker))[0]).toMatch(/\.pdf$/)
+    const pages = readPdf(await waitForCompletedDownload(serviceWorker))
+    expect(pages.map(({ width, height }) => ({ width, height }))).toEqual([
+      await target.evaluate(() => ({
+        width: innerWidth,
+        height: innerHeight
+      }))
+    ])
   })
 
   test("ページの一部: 要素の選択 UI を出す", async ({ openTarget, serviceWorker }) => {

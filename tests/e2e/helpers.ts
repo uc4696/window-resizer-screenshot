@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { inflateSync } from "node:zlib"
 
 import { expect, type Locator, type Page, type Worker } from "@playwright/test"
 
@@ -195,10 +196,55 @@ export function readWebpSize(filePath: string): { width: number; height: number 
   throw new Error(`未対応の WebP チャンクです: ${chunk}`)
 }
 
+/**
+ * 拡張が作った PDF を読み、ページごとの大きさ（pt）と画像（px と RGB の画素）を返す。
+ * 相互参照表（xref）の位置からオブジェクトをたどるので、位置がずれていれば失敗する。
+ */
+export function readPdf(filePath: string) {
+  const buf = readFileSync(filePath)
+  const text = buf.toString("latin1")
+  if (!text.startsWith("%PDF-1.") || !text.endsWith("%%EOF\n")) {
+    throw new Error("PDF ファイルではありません")
+  }
+  const xref = Number(/startxref\n(\d+)\n%%EOF\n$/.exec(text)?.[1])
+  const table = /^xref\n0 (\d+)\n/.exec(text.slice(xref))
+  if (!table) throw new Error("xref の位置が違います")
+  const entries = xref + table[0].length
+  const objectAt = (n: number) => {
+    const start = Number(text.slice(entries + n * 20, entries + n * 20 + 10))
+    if (!text.startsWith(`${n} 0 obj\n`, start))
+      throw new Error(`${n} 番の位置が違います`)
+    const end = text.indexOf("\n", start + `${n} 0 obj\n`.length)
+    return { dict: text.slice(start, end), streamStart: end + "\nstream\n".length }
+  }
+  const kids = /\/Kids \[([^\]]*)\]/.exec(objectAt(2).dict)![1].match(/\d+(?= 0 R)/g)!
+  return kids.map((kid) => {
+    const page = objectAt(Number(kid)).dict
+    const [, ptWidth, ptHeight] = /\/MediaBox \[0 0 (\S+) (\S+)\]/.exec(page)!
+    const image = objectAt(Number(/\/Im0 (\d+)/.exec(page)![1]))
+    const value = (key: string) =>
+      Number(new RegExp(`/${key} (\\d+)`).exec(image.dict)![1])
+    const width = value("Width")
+    const height = value("Height")
+    const rgb = inflateSync(
+      buf.subarray(image.streamStart, image.streamStart + value("Length"))
+    )
+    if (rgb.length !== width * height * 3) throw new Error("画素の数が合いません")
+    return {
+      ptWidth: Number(ptWidth),
+      ptHeight: Number(ptHeight),
+      width,
+      height,
+      colorAt: (x: number, y: number) =>
+        Array.from(rgb.subarray((y * width + x) * 3, (y * width + x) * 3 + 3))
+    }
+  })
+}
+
 /** 設定画面で画像形式を選択する（選択時点で保存される）。 */
 export async function selectImageFormat(
   options: Page,
-  format: "PNG" | "WebP" | "JPEG"
+  format: "PNG" | "WebP" | "JPEG" | "PDF"
 ): Promise<void> {
   await options.getByRole("radio", { name: format, exact: true }).check()
   await expect(options.getByText("Settings saved.")).toBeVisible()

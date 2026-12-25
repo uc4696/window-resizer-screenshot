@@ -2,7 +2,7 @@ import { IMAGE_EXTENSIONS } from "./constants"
 import type { ImageFormat } from "./types"
 
 /**
- * "screenshot_YYYYMMDD_HHMISS.png" 形式のファイル名を生成する（拡張子は形式に応じて png / webp / jpg）。
+ * "screenshot_YYYYMMDD_HHMISS.png" 形式のファイル名を生成する（拡張子は形式に応じて png / webp / jpg / pdf）。
  */
 export function buildScreenshotFilename(
   date: Date = new Date(),
