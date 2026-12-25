@@ -148,6 +148,19 @@ export const en = {
     "You can set separate correction values (px) for each preset in window-based and viewport-based modes. Leaving both fields empty removes the correction for that mode.",
   offsetWidthShort: "Width offset",
   offsetHeightShort: "Height offset",
+  transferLabel: "Export and import settings",
+  transferHint:
+    "Saves your custom sizes, preset offsets and settings to a file (JSON), so you can move them to another computer or share them. Importing replaces what you have now.",
+  transferShortcutsHint:
+    "The keys assigned to keyboard shortcuts are not included, because Chrome manages them. Assign them again on Chrome's shortcuts page. The storage area (local / sync) is not included either.",
+  transferExport: "Export",
+  transferImport: "Import",
+  transferExported: "Exported to your Downloads folder.",
+  transferImported: "Settings have been imported.",
+  transferConfirm:
+    "Replace the current settings with this file?\n\n{file}\n\nCustom sizes: {sizesNow} -> {sizes}\nPresets with an offset: {offsetsNow} -> {offsets}\nOther settings (language, theme, save folder, screenshots and more) are replaced too.\n\nThis cannot be undone. To keep the current settings, cancel and export them first.",
+  transferConfirmSync:
+    "Custom sizes are saved to sync, so they are also replaced on your other devices.",
   resetLabel: "Factory reset (initialize settings)",
   resetHint:
     "Restores the save folder name, screenshot format, scrollable area capture setting, storage area, language, custom sizes and preset offsets to their defaults.",
@@ -166,6 +179,12 @@ export const en = {
     "Width and height must not exceed the current display resolution ({width}x{height}).",
   errOffsetNumeric: "Offset values must be numbers.",
   errOffsetInteger: "Offset values must be integers.",
+  errImportNotSettings:
+    "This is not a settings file of this extension, or it is damaged. Nothing was changed.",
+  errImportVersion:
+    "This file was made by a version that this extension does not support. Update the extension and try again. Nothing was changed.",
+  errImportInvalid: "The file has an invalid value ({field}). Nothing was changed.",
+  errImportFailed: "Could not import the settings. Nothing was changed. ({message})",
   errOffsetRange: "Offset values must be between -500px and 500px.",
   errWindowInfo: "Could not get the current window information.",
   errNoActiveTab: "No active tab was found.",

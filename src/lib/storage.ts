@@ -1,12 +1,15 @@
 import { Storage } from "@plasmohq/storage"
 
-import { DELAY_SECONDS, normalizeCustomSizeSlots } from "./commands"
+import { CUSTOM_SLOT_COUNT, DELAY_SECONDS, normalizeCustomSizeSlots } from "./commands"
 import {
   DEFAULT_SETTINGS,
   IMAGE_FORMATS,
   MAX_PICK_PADDING,
+  MIN_SIZE,
+  SIZE_PRESETS,
   STORAGE_KEYS
 } from "./constants"
+import type { PortableData, SettingsFileRules } from "./settings-file"
 import type {
   CustomSize,
   ImageFormat,
@@ -204,6 +207,54 @@ export async function resetAllSettings(): Promise<void> {
   await settingsStorage.set(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
   currentArea = DEFAULT_SETTINGS.storageArea
   dataStorage = new Storage({ area: DEFAULT_SETTINGS.storageArea })
+}
+
+/** 設定のファイルを読み込むときの決まり（既定値・選べる値・上限）。 */
+export const SETTINGS_FILE_RULES: SettingsFileRules = {
+  defaults: DEFAULT_SETTINGS,
+  imageFormats: IMAGE_FORMATS,
+  presetIds: SIZE_PRESETS.map((preset) => preset.id),
+  delaySeconds: DELAY_SECONDS,
+  minSize: MIN_SIZE,
+  maxPickPadding: MAX_PICK_PADDING,
+  slotCount: CUSTOM_SLOT_COUNT
+}
+
+/** 書き出す値（利用者が決めたもの）をまとめて読む。評価のお願いの記録などの内部の状態は含めない。 */
+export async function getPortableData(): Promise<PortableData> {
+  const [settings, sizeMode, captureDelay, customSizes, presetOffsets] =
+    await Promise.all([
+      getSettings(),
+      getSizeMode(),
+      getCaptureDelay(),
+      getCustomSizes(),
+      getPresetOffsets()
+    ])
+  return { settings, sizeMode, captureDelay, customSizes, presetOffsets }
+}
+
+/**
+ * 読み込んだ値で今の内容を置き換える。保存先（storageArea）は今のままにする。
+ * sync は容量の上限で失敗することがあるので、カスタムサイズを先に保存し、
+ * 途中で失敗したら元に戻して、一部だけが変わった状態を残さない。
+ */
+export async function replacePortableData(data: PortableData): Promise<void> {
+  const [{ storageArea }, previousSizes] = await Promise.all([
+    getSettings(),
+    getCustomSizes()
+  ])
+  await saveCustomSizes(data.customSizes)
+  try {
+    await settingsStorage.setMany({
+      [STORAGE_KEYS.settings]: { ...data.settings, storageArea },
+      [STORAGE_KEYS.sizeMode]: data.sizeMode,
+      [STORAGE_KEYS.captureDelay]: data.captureDelay,
+      [STORAGE_KEYS.presetOffsets]: data.presetOffsets
+    })
+  } catch (error) {
+    await saveCustomSizes(previousSizes)
+    throw error
+  }
 }
 
 /**

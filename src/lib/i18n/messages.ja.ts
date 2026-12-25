@@ -145,6 +145,19 @@ export const ja: Record<MessageKey, string> = {
     "各プリセットに、ウィンドウ基準／ビューポート基準それぞれ個別の補正値（px）を設定できます。両方を空欄にすると、そのモードは補正なしになります。",
   offsetWidthShort: "幅補正",
   offsetHeightShort: "高さ補正",
+  transferLabel: "設定の書き出し・読み込み",
+  transferHint:
+    "カスタムサイズ・プリセットのオフセット・設定をファイル（JSON）に保存します。別のパソコンへ移したり、ほかの人と共有したりできます。読み込むと、今の内容は置き換わります。",
+  transferShortcutsHint:
+    "ショートカットのキーの割り当ては Chrome が管理しているため、含まれません。Chrome のショートカットの画面で割り当て直してください。ストレージ領域（local / sync）の選択も含まれません。",
+  transferExport: "書き出す",
+  transferImport: "読み込む",
+  transferExported: "ダウンロードフォルダに書き出しました。",
+  transferImported: "設定を読み込みました。",
+  transferConfirm:
+    "今の設定を、このファイルの内容に置き換えますか？\n\n{file}\n\nカスタムサイズ: {sizesNow} 件 → {sizes} 件\nオフセットのあるプリセット: {offsetsNow} 件 → {offsets} 件\nそのほかの設定（言語・テーマ・保存先フォルダ・撮影など）も置き換わります。\n\nこの操作は取り消せません。今の設定を残したいときは、キャンセルして先に書き出してください。",
+  transferConfirmSync:
+    "カスタムサイズは sync に保存しているため、ほかの端末の分も置き換わります。",
   resetLabel: "ファクトリーリセット（設定の初期化）",
   resetHint:
     "保存先フォルダ名・スクリーンショット形式・スクロール付きの部分の撮影設定・ストレージ領域・言語・カスタムサイズ・プリセットのオフセットをすべて初期状態に戻します。",
@@ -163,6 +176,13 @@ export const ja: Record<MessageKey, string> = {
     "幅・高さは現在のディスプレイ解像度 ({width}x{height}) 以下で指定してください。",
   errOffsetNumeric: "オフセット値には数値を入力してください。",
   errOffsetInteger: "オフセット値は整数で入力してください。",
+  errImportNotSettings:
+    "この拡張機能の設定ファイルではないか、壊れています。今の設定は変えていません。",
+  errImportVersion:
+    "対応していない版のファイルです。拡張機能を更新してから、もう一度試してください。今の設定は変えていません。",
+  errImportInvalid:
+    "ファイルに正しくない値があります（{field}）。今の設定は変えていません。",
+  errImportFailed: "設定を読み込めませんでした。今の設定は変えていません。（{message}）",
   errOffsetRange: "オフセット値は -500px 〜 500px の範囲で指定してください。",
   errWindowInfo: "現在のウィンドウ情報を取得できませんでした。",
   errNoActiveTab: "アクティブなタブが見つかりませんでした。",
