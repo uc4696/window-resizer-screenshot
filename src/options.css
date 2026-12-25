@@ -44,12 +44,16 @@
 
 body {
   margin: 0;
+  /* popup（style.css）と同じ並び。Noto Sans JP は同梱せず、入っていない PC では後ろのフォントになる */
   font-family:
+    "Noto Sans JP",
     "Segoe UI Variable Text",
     "Segoe UI",
     -apple-system,
     BlinkMacSystemFont,
     Roboto,
+    "Hiragino Sans",
+    Meiryo,
     Helvetica,
     Arial,
     sans-serif;
@@ -58,6 +62,13 @@ body {
   -webkit-font-smoothing: antialiased;
   background-color: var(--bg-color);
   color: var(--text-color);
+}
+
+/* 入力欄やボタンは、既定ではブラウザ標準のフォント（Arial 系）になるので、まとめて引き継がせる */
+button,
+input,
+select {
+  font-family: inherit;
 }
 
 .options-root {

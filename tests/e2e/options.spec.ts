@@ -7,6 +7,31 @@ import {
 } from "./helpers"
 
 test.describe("設定画面（正常系）", () => {
+  test("フォントは popup と同じ指定で、入力欄・ボタン・メニューも引き継ぐ", async ({
+    context,
+    extensionId,
+    openTarget,
+    openPopup
+  }) => {
+    const options = await context.newPage()
+    await options.goto(`chrome-extension://${extensionId}/options.html`)
+    await expect(options.locator("#language")).toBeVisible()
+    const fonts = await options.evaluate(() => ({
+      body: getComputedStyle(document.body).fontFamily,
+      parts: Array.from(document.querySelectorAll("button, input, select")).map(
+        (el) => getComputedStyle(el).fontFamily
+      )
+    }))
+    expect(fonts.body).toMatch(/^"Noto Sans JP"/)
+    expect(fonts.parts.length).toBeGreaterThan(10)
+    expect(new Set(fonts.parts)).toEqual(new Set([fonts.body]))
+
+    const popup = await openPopup(await openTarget("/"))
+    expect(await popup.evaluate(() => getComputedStyle(document.body).fontFamily)).toBe(
+      fonts.body
+    )
+  })
+
   test("保存先フォルダ名は変更するだけで保存され、撮影時の保存先に反映される", async ({
     context,
     extensionId,
