@@ -58,12 +58,16 @@
 
 body {
   margin: 0;
+  /* 英数字も日本語も Noto Sans JP（人の決定）。同梱はせず、入っていない PC では後ろのフォントになる */
   font-family:
+    "Noto Sans JP",
     "Segoe UI Variable Text",
     "Segoe UI",
     -apple-system,
     BlinkMacSystemFont,
     Roboto,
+    "Hiragino Sans",
+    Meiryo,
     Helvetica,
     Arial,
     sans-serif;
@@ -72,6 +76,13 @@ body {
   -webkit-font-smoothing: antialiased;
   /* 日本語のフォールバックフォントは行高 normal が大きく、ja だけ高さがはみ出すため固定する */
   line-height: 1.35;
+}
+
+/* ボタンや入力欄は、既定ではブラウザ標準のフォント（Arial 系）になるので、まとめて引き継がせる */
+button,
+input,
+select {
+  font-family: inherit;
 }
 
 .popup-root {
@@ -153,7 +164,6 @@ body {
   gap: 1px;
   padding: 5px 4px;
   line-height: 1.35;
-  font-family: inherit;
   font-size: 11px;
   border: 0;
   background-color: var(--panel-bg);
@@ -190,6 +200,9 @@ body {
 }
 
 .preset-group-label {
+  /* ボタンの中の文字と縦の位置をそろえる */
+  position: relative;
+  top: 1px;
   flex: 0 0 30px;
   font-size: 10.5px;
   font-weight: 600;
@@ -345,7 +358,6 @@ body {
   border: 0;
   background: transparent;
   color: var(--accent-on-soft);
-  font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
@@ -370,7 +382,6 @@ body {
   /* ボタンの既定（normal）だと、日本語と英字の名前で高さと文字の位置がずれる */
   line-height: 1.35;
   text-align: left;
-  font-family: inherit;
   font-size: 11px;
   border: 0;
   background-color: var(--accent-soft);
@@ -440,7 +451,6 @@ body {
 .form-secondary-button {
   white-space: nowrap;
   padding: 6px 8px;
-  font-family: inherit;
   font-size: 11px;
   border: 0;
   background-color: var(--accent-soft);
@@ -495,7 +505,6 @@ body {
 .primary-button {
   white-space: nowrap;
   padding: 6px 10px;
-  font-family: inherit;
   font-size: 11px;
   border: 0;
   background-color: var(--accent-color);
@@ -550,7 +559,6 @@ body {
   outline: 0;
   background: transparent;
   color: inherit;
-  font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
@@ -628,7 +636,6 @@ body {
 .pick-button {
   gap: 5px;
   width: 100%;
-  font-family: inherit;
   font-size: 11px;
   white-space: nowrap;
 }

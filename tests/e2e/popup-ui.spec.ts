@@ -402,6 +402,26 @@ test.describe("ポップアップのUI（アイコンボタン・共有・高さ
     await expect(popup.locator(".capture-row")).toHaveCount(3)
   })
 
+  test("フォントは Noto Sans JP が先頭で、ボタン・入力欄・メニューもすべて同じ指定になる", async ({
+    openTarget,
+    openPopup,
+    serviceWorker
+  }) => {
+    await seedCustomSizes(serviceWorker, 6)
+    const popup = await openPopup(await openTarget("/"))
+    await popup.locator(".custom-size-manage").click()
+    await popup.locator(".custom-size-edit").first().click()
+    const fonts = await popup.evaluate(() => ({
+      body: getComputedStyle(document.body).fontFamily,
+      parts: Array.from(
+        document.querySelectorAll("button, input, select, .preset-screen text")
+      ).map((el) => getComputedStyle(el).fontFamily)
+    }))
+    expect(fonts.body).toMatch(/^"Noto Sans JP"/)
+    expect(fonts.parts.length).toBeGreaterThan(20)
+    expect(new Set(fonts.parts)).toEqual(new Set([fonts.body]))
+  })
+
   test("プリセットは短い名前の SVG で、詳しいサイズはツールチップにある。今のサイズは基準のボタンの 2 行目にある", async ({
     openTarget,
     openPopup
