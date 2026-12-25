@@ -125,7 +125,7 @@ export const en = {
   scrollAreaFrameCheckbox: "Include the surrounding frame and the part below the area",
   pickPaddingLabel: "Margin around a chosen part",
   pickPaddingHint:
-    "When you choose a part of the page or a scrollable area, the screenshot is widened by this many px on every side (0 to {max}). It stops at the edges of the page and the screen.",
+    "When you choose a part of the page or a scrollable area, the screenshot is widened by this many px on every side (0 to {max}). It stops at the edges of the page and the screen. It is not added to an area selected by dragging.",
   keepOnScreenLabel: "Keeping the window on screen",
   keepOnScreenHint:
     "When a resize would push the window off the screen, it is moved just enough to stay on the screen; the size does not change. A window larger than the screen is aligned to the top right so the toolbar icons stay reachable. Turn this off if you want a window to span several monitors.",
