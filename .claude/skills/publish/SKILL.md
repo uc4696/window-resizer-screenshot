@@ -47,7 +47,7 @@ LP は本番の固定ページ **10268**（https://www.ushiblo.com/window-viewpo
 2. **変更点の洗い出しと文案**: 手順 1 の変更一覧と突き合わせ、変える箇所を `store/lp/<version>.md` に日英でまとめる（場所 → 操作 → 文案。前回分を書式の手本にする）。ユーザーに確認してもらう。
 3. **画像**: ポップアップやアイコンの見た目が変わったときは、`store/lp/shoot-lp.cjs` → `store/lp/render-lp.cjs` で差し替え画像（冒頭のポップアップ・ステップ2・3、日英）を `store/lp/images/` に作る。`npm run build` の後、LP の旧ステップ画像（`/images/2026/10/wvr-step-{2,3}{,-en}.png`）を作業フォルダ `<work>` に置き、`node store/lp/shoot-lp.cjs <work>` → `node store/lp/render-lp.cjs <work> store/lp/images`。ステップ画像は、旧画像のツールバーとエクスプローラーを残し、ページの部分をデモページに差し替えて作る（詳細は直近の `store/lp/<version>.md` の「画像」節）。
    デモ動画（`wvr-demo{,-en}.mp4`）にもポップアップが写るので、見た目が変わったら作り直す。`npm run build` の後、`node store/lp/demo/shoot.cjs <work>` → `node store/lp/demo/render.cjs <work> store/lp/images C:/Tools/video/ffmpeg-lastest/bin/ffmpeg.exe`（`--check` を付けると確認用のコマだけ。クリックの瞬間に、カーソルがボタンの上にあるかを見る）。プリセットの名前やボタンの位置が変わったら `store/lp/demo/scene.html` のカーソルの行き先も確かめる。
-4. **本文の修正**: 文案を `store/lp/page.*.html` に反映する。差し替え画像の URL は取り込み後の名前（`…/images/<年>/<月>/<名前>-<版>.webp`）にする。ポップアップの高さが変わったら `hero-popup` の `height` も直す。「最新バージョン」の行を更新する（日付はストアで公開された日。提出の前は仮の日付にしておく）。説明は `store/description.*.txt` と表現をそろえる。機能カードは2列、ペルソナは4列の前提の CSS。
+4. **本文の修正**: 文案を `store/lp/page.*.html` に反映する。差し替え画像の URL は取り込み後の名前（`…/images/<年>/<月>/<名前>-<版>.webp`）にする。ポップアップの高さが変わったら `hero-popup` の `height` も直し、背景のイラストに重ならないか、日英とも PC と幅 375px で見る（重なるときは `page.css` の `.hero-popup` の `height`・`right` を調整する）。「最新バージョン」の行を更新する（日付はストアで公開された日。提出の前は仮の日付にしておく）。説明は `store/description.*.txt` と表現をそろえる。機能カードは2列、ペルソナは4列の前提の CSS。
 5. **本番での下書き作成**（sdm/sites/www の「公開済みの記事の修正」と「画像の取り込みと差し込み」の手順）:
    1. 既存の Rewrite & Republish のコピーがないか確かめる（あれば人が作業中かもしれないので、触る前にユーザーに確認）
    2. `scripts/snapshot-post.sh prod 10268`・`… 10273`、`scripts/backup-db.sh prod`

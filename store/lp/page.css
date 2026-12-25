@@ -43,7 +43,7 @@
 .article .wvr .hero-text{margin:0 0 28px;color:#555;font-size:17px}
 .wvr .hero-visual{position:relative;aspect-ratio:16/10}
 .article .wvr .hero-bg{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
-.article .wvr .hero-popup{position:absolute;right:10%;top:50%;transform:translateY(-50%);height:94%;width:auto;border-radius:10px;box-shadow:0 12px 32px rgba(77,42,168,.22)}
+.article .wvr .hero-popup{position:absolute;right:1%;top:50%;transform:translateY(-50%);height:80%;width:auto;border-radius:10px;box-shadow:0 12px 32px rgba(77,42,168,.22)}
 
 /* 2. こんな人に */
 .wvr .persona{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
