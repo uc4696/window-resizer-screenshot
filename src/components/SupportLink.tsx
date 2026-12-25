@@ -4,7 +4,7 @@ import { useI18n } from "~lib/i18n/useI18n"
 
 const SUPPORT_URL = "https://buymeacoffee.com/uc4696"
 
-/** Buy Me a Coffee のボタンの画像とリンク（評価のお願いでも使う）。 */
+/** Buy Me a Coffee のボタンの画像とリンク（popup の一番下と、評価のお願いでも使う）。 */
 export function SupportBanner() {
   const { t } = useI18n()
   const label = t("supportText")
@@ -21,7 +21,7 @@ export function SupportBanner() {
   )
 }
 
-/** Buy Me a Coffee への支援リンク（ポップアップ・設定画面の下部で共用）。 */
+/** Buy Me a Coffee への支援リンク（設定画面の下部）。 */
 export function SupportLink() {
   const { t } = useI18n()
   return (

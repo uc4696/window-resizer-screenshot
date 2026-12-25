@@ -25,6 +25,8 @@ export interface PresetGroup {
   id: string
   /** 表示名の翻訳キー（MessageKey）。 */
   labelKey: MessageKey
+  /** popup の行の左に置く短い見出し（16:9 など）。 */
+  short: string
   presets: SizePreset[]
 }
 

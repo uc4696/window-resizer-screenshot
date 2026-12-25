@@ -13,8 +13,6 @@
   --accent-soft-hover: #d9dcfc;
   /* 薄い地のボタンの文字とアイコン。ダークでは読みやすいよう明るくする */
   --accent-on-soft: #4f46e5;
-  /* 選ばれていないタイマーの文字 */
-  --button-muted-text: #4b5563;
 }
 
 /* ダーク。テーマの設定が「ブラウザに合わせる」のときと「ダーク」のときで同じ値にする */
@@ -33,7 +31,6 @@
     --accent-soft: #2c3158;
     --accent-soft-hover: #3d4478;
     --accent-on-soft: #b4bdfd;
-    --button-muted-text: #d1d5db;
   }
 }
 
@@ -51,7 +48,6 @@
   --accent-soft: #2c3158;
   --accent-soft-hover: #3d4478;
   --accent-on-soft: #b4bdfd;
-  --button-muted-text: #d1d5db;
 }
 
 * {
@@ -62,12 +58,16 @@
 
 body {
   margin: 0;
+  /* 英数字も日本語も Noto Sans JP（人の決定）。同梱はせず、入っていない PC では後ろのフォントになる */
   font-family:
+    "Noto Sans JP",
     "Segoe UI Variable Text",
     "Segoe UI",
     -apple-system,
     BlinkMacSystemFont,
     Roboto,
+    "Hiragino Sans",
+    Meiryo,
     Helvetica,
     Arial,
     sans-serif;
@@ -78,12 +78,21 @@ body {
   line-height: 1.35;
 }
 
+/* ボタンや入力欄は、既定ではブラウザ標準のフォント（Arial 系）になるので、まとめて引き継がせる */
+button,
+input,
+select {
+  font-family: inherit;
+}
+
 .popup-root {
   width: 300px;
   max-height: 560px;
   overflow-y: auto;
-  padding: 12px 14px 8px;
-  background-color: var(--bg-color);
+  position: relative;
+  padding: 10px 10px 8px;
+  /* 地は薄いグレー。中身は白い枠（.popup-box）に入れる */
+  background-color: var(--panel-bg);
   color: var(--text-color);
 }
 
@@ -97,7 +106,7 @@ body {
 
 .popup-root::-webkit-scrollbar-thumb {
   background-color: var(--border-color);
-  border: 2px solid var(--bg-color);
+  border: 2px solid var(--panel-bg);
 }
 
 .popup-root::-webkit-scrollbar-thumb:hover {
@@ -111,56 +120,50 @@ body {
   color: var(--accent-color);
 }
 
-/* 今のサイズ。見るだけなので枠線を付けず、アプリカラーの薄い地にする */
-.current-size-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background-color: var(--accent-soft);
-  padding: 7px 0;
-  margin-bottom: 6px;
-  cursor: default;
+/* 白い枠。リサイズと撮影の 2 つに分ける */
+.popup-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background-color: var(--bg-color);
 }
 
-.size-item {
+/* 枠の中の見出しの行。左に見出し、右に小さな操作 */
+.section-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--accent-color);
+  justify-content: space-between;
+  min-height: 22px;
 }
 
-.size-item + .size-item {
-  border-left: 1px solid color-mix(in srgb, var(--accent-color) 25%, transparent);
-}
-
+/* 今のサイズ。基準のボタンの 2 行目に出す */
 .size-value {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--text-color);
 }
 
 .size-times {
   margin: 0 2px;
   font-size: 10px;
-  font-weight: 400;
-  color: var(--subtitle-color);
 }
 
 .mode-toggle {
   display: flex;
   gap: 4px;
-  margin-bottom: 14px;
 }
 
 .mode-button {
   flex: 1;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 6px 4px;
-  font-family: inherit;
+  gap: 1px;
+  padding: 5px 4px;
+  line-height: 1.35;
   font-size: 11px;
   border: 0;
   background-color: var(--panel-bg);
@@ -178,24 +181,37 @@ body {
   font-weight: 600;
 }
 
+.mode-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .preset-groups {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 4px;
 }
 
-.preset-group-title {
+/* 比率の短い見出しと 4 つのボタンを 1 行に並べる */
+.preset-group {
   display: flex;
   align-items: center;
-  gap: 4px;
+}
+
+.preset-group-label {
+  /* ボタンの中の文字と縦の位置をそろえる */
+  position: relative;
+  top: 1px;
+  flex: 0 0 30px;
   font-size: 10.5px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--subtitle-color);
-  margin: 0 0 3px 0;
 }
 
 .preset-grid {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
@@ -211,6 +227,10 @@ body {
   background: transparent;
   line-height: 0;
   cursor: pointer;
+}
+
+.preset-screen {
+  display: block;
 }
 
 .preset-screen rect {
@@ -230,7 +250,12 @@ body {
 
 .preset-button:focus-visible,
 .mode-button:focus-visible,
-.delay-option:focus-visible {
+.custom-size-apply:focus-visible,
+.custom-size-edit:focus-visible,
+.custom-size-remove:focus-visible,
+.custom-size-more:focus-visible,
+.capture-delay:focus-within,
+.popup-footer-row .support-link:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
@@ -264,10 +289,6 @@ body {
   cursor: not-allowed;
 }
 
-.custom-size-section {
-  margin-bottom: 14px;
-}
-
 .custom-size-apply:hover:not(:disabled) {
   background-color: var(--accent-soft-hover);
 }
@@ -283,18 +304,9 @@ body {
   color: var(--button-text);
 }
 
-.custom-size-apply.is-current .custom-size-dimensions {
-  color: inherit;
-}
-
-.custom-size-header {
+.custom-size-tools {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.custom-size-header .preset-group-title {
-  margin: 0;
+  gap: 4px;
 }
 
 .custom-size-toggle {
@@ -314,50 +326,62 @@ body {
   background-color: var(--accent-soft-hover);
 }
 
+.custom-size-toggle.active {
+  background-color: var(--accent-color);
+  color: var(--button-text);
+}
+
 .custom-size-toggle:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 
-.custom-size-manager {
-  margin: 0;
-}
-
 .custom-size-panel {
   background-color: var(--panel-bg);
   padding: 8px;
-  margin: -8px 0 14px;
 }
 
 .custom-size-list {
-  margin-top: 3px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
 }
 
-.empty-hint {
+/* 5 件目からの開閉 */
+.custom-size-more {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 3px 0;
+  line-height: 1.35;
+  border: 0;
+  background: transparent;
+  color: var(--accent-on-soft);
   font-size: 11px;
-  color: var(--subtitle-color);
-  margin: 4px 0;
+  cursor: pointer;
+}
+
+.custom-size-more:hover {
+  background-color: var(--accent-soft);
 }
 
 .custom-size-row {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 2px;
+  min-width: 0;
 }
 
 .custom-size-row.is-editing {
   outline: 1px solid var(--accent-color);
-  background-color: var(--panel-bg);
 }
 
 .custom-size-apply {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  min-width: 0;
   padding: 5px 8px;
-  font-family: inherit;
+  /* ボタンの既定（normal）だと、日本語と英字の名前で高さと文字の位置がずれる */
+  line-height: 1.35;
+  text-align: left;
   font-size: 11px;
   border: 0;
   background-color: var(--accent-soft);
@@ -368,42 +392,27 @@ body {
   white-space: nowrap;
 }
 
-.custom-size-name {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.custom-size-dimensions {
-  flex-shrink: 0;
-  margin-left: 8px;
-  font-variant-numeric: tabular-nums;
-  color: var(--subtitle-color);
-}
-
-.custom-size-edit {
-  border: none;
-  background: transparent;
-  color: var(--subtitle-color);
-  font-size: 12px;
+/* 名前のボタンとつなげて、1 つのまとまりに見せる */
+.custom-size-edit,
+.custom-size-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  padding: 0;
+  border: 0;
+  background-color: var(--accent-soft);
+  color: var(--accent-on-soft);
   cursor: pointer;
-  padding: 0 4px;
-}
-
-.custom-size-edit:hover {
-  color: var(--accent-color);
 }
 
 .custom-size-remove {
-  border: none;
-  background: transparent;
   color: var(--error-color);
-  font-size: 14px;
-  cursor: pointer;
-  padding: 0 4px;
+}
+
+.custom-size-edit:hover,
+.custom-size-remove:hover {
+  background-color: var(--accent-soft-hover);
 }
 
 .custom-size-form {
@@ -440,8 +449,8 @@ body {
 }
 
 .form-secondary-button {
-  padding: 6px 10px;
-  font-family: inherit;
+  white-space: nowrap;
+  padding: 6px 8px;
   font-size: 11px;
   border: 0;
   background-color: var(--accent-soft);
@@ -494,8 +503,8 @@ body {
 }
 
 .primary-button {
-  padding: 6px 12px;
-  font-family: inherit;
+  white-space: nowrap;
+  padding: 6px 10px;
   font-size: 11px;
   border: 0;
   background-color: var(--accent-color);
@@ -509,56 +518,54 @@ body {
 }
 
 .capture-section {
-  margin-bottom: 8px;
+  gap: 4px;
 }
 
 .section-title {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   font-size: 10.5px;
   font-weight: 600;
   color: var(--subtitle-color);
-  margin: 0 0 3px 0;
+  margin: 0;
 }
 
-/* タイマーは1クリックで切り替えるスイッチ */
+/* タイマー。時計のアイコンと小さなメニューを 1 つの面に見せる */
 .capture-delay {
   display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  gap: 0;
+  height: 22px;
+  padding-left: 6px;
+  background-color: var(--accent-soft);
+  color: var(--accent-on-soft);
 }
 
-.delay-option {
-  width: 27.5px;
-  height: 26px;
-  padding: 0;
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 1;
-  border: 0;
-  background-color: var(--panel-bg);
-  color: var(--button-muted-text);
-  cursor: pointer;
-}
-
-/* つながった1本のスイッチに見えるよう、両端の外側だけを丸める */
-.delay-option:first-child {
-  border-radius: 6px 0 0 6px;
-}
-
-.delay-option:last-child {
-  border-radius: 0 6px 6px 0;
-}
-
-.delay-option:hover:not(.active):not(:disabled) {
+.capture-delay:hover {
   background-color: var(--accent-soft-hover);
 }
 
-.delay-option.active {
+/* タイマーを使っている間は、コピーなどが押せない理由が分かるように強調する */
+.capture-delay.active {
   background-color: var(--accent-color);
   color: var(--button-text);
-  font-weight: 600;
+}
+
+.delay-select {
+  height: 100%;
+  padding: 0 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.delay-select option {
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 .capture-row {
@@ -566,7 +573,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 1px 0;
+  /* 見出しに属して見える程度に、少しだけ字下げする */
+  padding-left: 8px;
 }
 
 .capture-scope {
@@ -584,10 +592,10 @@ body {
   white-space: nowrap;
 }
 
+/* 3 マス分の幅を固定し、ダウンロードとコピーの位置を行の間でそろえる */
 .capture-actions {
   display: flex;
-  flex-shrink: 0;
-  gap: 4px;
+  flex: 0 0 108px;
 }
 
 .ui-icon {
@@ -610,7 +618,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  width: 36px;
   height: 26px;
   padding: 0;
   border: 0;
@@ -619,11 +627,17 @@ body {
   cursor: pointer;
 }
 
-/* ボタンを置かない列の幅だけを確保する（.icon-button と同じ幅） */
-.icon-button-spacer {
-  display: inline-block;
-  width: 34px;
-  flex-shrink: 0;
+/* すき間なくつなげ、間に細い区切り線だけを入れる */
+.icon-button + .icon-button {
+  border-left: 1px solid color-mix(in srgb, var(--accent-on-soft) 25%, transparent);
+}
+
+/* ページの一部。3 マス分の幅の 1 つのボタン */
+.pick-button {
+  gap: 5px;
+  width: 100%;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .icon-button:hover:not(:disabled) {
@@ -637,6 +651,9 @@ body {
 
 .icon-button:focus-visible,
 .footer-icon-button:focus-visible {
+  /* つながった隣のボタンに隠れないよう前に出す */
+  position: relative;
+  z-index: 1;
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
@@ -661,7 +678,7 @@ body {
   display: none;
 }
 
-/* リサイズの成功は今のサイズの表示で分かるので見せず、読み上げ用にだけ残す */
+/* リサイズの成功は基準のボタンの今のサイズの表示で分かるので見せず、読み上げ用にだけ残す */
 .status-text.is-quiet {
   position: absolute;
   width: 1px;
@@ -670,12 +687,11 @@ body {
   clip-path: inset(50%);
 }
 
-/* 寄付の下の行。左に共有先（これから増やせる）、右に設定 */
+/* 一番下の行。左に寄付、右に共有と設定 */
 .popup-footer-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 4px;
 }
 
 .footer-links {
@@ -702,17 +718,22 @@ body {
   color: var(--accent-color);
 }
 
-.support-section {
-  margin: 6px 0 0;
-  padding: 8px 0 14px;
-  border-bottom: 1px solid var(--border-color);
-  text-align: center;
+/* 共有先のメニュー。高さを増やさないよう、フッターの上に重ねて出す */
+.share-menu {
+  position: absolute;
+  right: 10px;
+  bottom: 40px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background-color: var(--bg-color);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 30%);
 }
 
-.support-text {
-  font-size: 11px;
-  color: var(--subtitle-color);
-  margin: 0 0 8px 0;
+.footer-icon-button[aria-expanded="true"] {
+  background-color: var(--accent-color);
+  color: var(--button-text);
 }
 
 .support-link {
@@ -721,7 +742,7 @@ body {
 
 .support-image {
   display: block;
-  width: 130px;
+  width: 100px;
   height: auto;
 }
 
@@ -732,9 +753,9 @@ body {
   align-content: center;
   gap: 18px;
   min-height: 400px;
-  margin: 0 -14px 12px;
-  padding: 32px 28px;
-  background-color: var(--panel-bg);
+  margin: 0 0 8px;
+  padding: 32px 18px;
+  background-color: var(--bg-color);
   text-align: center;
 }
 
@@ -799,7 +820,7 @@ body {
   min-width: 96px;
   padding: 7px 12px;
   border: 0;
-  background-color: var(--bg-color);
+  background-color: var(--panel-bg);
   color: var(--text-color);
   font-size: 12px;
   cursor: pointer;

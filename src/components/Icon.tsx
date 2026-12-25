@@ -12,13 +12,14 @@ import check from "data-text:../../icons/check.svg"
 import click from "data-text:../../icons/click.svg"
 import clock from "data-text:../../icons/clock.svg"
 import copy from "data-text:../../icons/copy.svg"
+import crop from "data-text:../../icons/crop.svg"
 import download from "data-text:../../icons/download.svg"
 import element from "data-text:../../icons/element.svg"
+import pencil from "data-text:../../icons/pencil.svg"
 import plus from "data-text:../../icons/plus.svg"
-import ratio169 from "data-text:../../icons/ratio-16-9.svg"
-import ratio43 from "data-text:../../icons/ratio-4-3.svg"
 import screenshot from "data-text:../../icons/screenshot.svg"
 import settings from "data-text:../../icons/settings.svg"
+import share from "data-text:../../icons/share.svg"
 import star from "data-text:../../icons/star.svg"
 import viewportTall from "data-text:../../icons/viewport-tall.svg"
 import viewportWide from "data-text:../../icons/viewport-wide.svg"
@@ -38,6 +39,7 @@ const ICONS = {
   copy: stripClass(copy),
   check: stripClass(check),
   click: stripClass(click),
+  crop: stripClass(crop),
   element: stripClass(element),
   clock: stripClass(clock),
   "brand-x": stripClass(brandX),
@@ -52,11 +54,11 @@ const ICONS = {
   star: stripClass(star),
   "app-window": stripClass(appWindow),
   camera: stripClass(camera),
+  pencil: stripClass(pencil),
   plus: stripClass(plus),
+  share: stripClass(share),
   x: stripClass(xMark),
-  "viewport-wide": stripClass(viewportWide),
-  "ratio-16-9": stripClass(ratio169),
-  "ratio-4-3": stripClass(ratio43)
+  "viewport-wide": stripClass(viewportWide)
 } as const
 
 export type IconName = keyof typeof ICONS

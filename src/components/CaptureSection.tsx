@@ -44,11 +44,11 @@ function requestCapture(
 }
 
 /**
- * スクリーンショット欄。「表示部分」「ページ全体」の2行で、
- * 左に範囲アイコン、右にダウンロード／コピーのアイコンボタンを並べる。
- * 「ページ全体」の行には、スクロール範囲を選んで撮る［選択］ボタンも置く
- * （選べる範囲があるページでだけ押せる）。
- * その下の「ページの一部」の行は、任意の要素を選んで撮る［選択］だけを置く。
+ * スクリーンショット欄。見出しの右にタイマーのメニューを置き、
+ * その下に「表示部分」「ページ全体」「ページの一部」の3行を並べる。
+ * 上の2行の右はダウンロード／コピーのアイコンボタンで、「ページ全体」には
+ * スクロール範囲を選んで撮る［選択］も置く（選べる範囲があるページでだけ押せる）。
+ * 「ページの一部」は、任意の要素を選んで撮るボタン1つだけを置く。
  */
 export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
   const { t } = useI18n()
@@ -202,11 +202,34 @@ export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
   }
 
   return (
-    <section className="capture-section">
-      <p className="section-title">
-        <Icon name="camera" size={14} />
-        <span>{t("screenshotTitle")}</span>
-      </p>
+    <section className="popup-box capture-section">
+      <div className="section-header">
+        <p className="section-title">
+          <Icon name="camera" size={14} />
+          <span>{t("screenshotTitle")}</span>
+        </p>
+        <span
+          className={`capture-delay ${delaySeconds > 0 ? "active" : ""}`}
+          title={t("captureDelayLabel")}
+        >
+          <Icon name="clock" size={14} />
+          <select
+            className="delay-select"
+            aria-label={t("captureDelayLabel")}
+            value={delaySeconds}
+            disabled={busy}
+            onChange={(e) => changeDelay(Number(e.target.value))}
+          >
+            {[0, ...DELAY_SECONDS].map((seconds) => (
+              <option key={seconds} value={seconds}>
+                {seconds === 0
+                  ? t("captureDelayNone")
+                  : t("captureDelaySeconds", { seconds })}
+              </option>
+            ))}
+          </select>
+        </span>
+      </div>
       {rows.map((row) => (
         <div key={row.mode} className="capture-row" data-capture-mode={row.mode}>
           <span className="capture-scope" title={row.label}>
@@ -252,25 +275,19 @@ export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
                 <Icon name="click" />
               </button>
             )}
-            {/* ページ全体の行と同じ位置にダウンロード／コピーが並ぶよう、［選択］の分を空けておく */}
-            {row.mode !== "full-page" && (
-              <span className="icon-button-spacer" aria-hidden="true" />
-            )}
           </div>
         </div>
       ))}
-      {/* ページの一部（要素）: 保存／コピーはページ側で選ぶので、［選択］だけを他の行の［選択］の列に置く */}
+      {/* ページの一部（要素）: 保存／コピーはページ側で選ぶので、3マス分の幅のボタン1つにする */}
       <div className="capture-row" data-capture-mode="element">
         <span className="capture-scope" title={t("captureElementPick")}>
           <Icon name="element" />
           <span className="capture-scope-label">{t("captureElementLabel")}</span>
         </span>
         <div className="capture-actions">
-          <span className="icon-button-spacer" aria-hidden="true" />
-          <span className="icon-button-spacer" aria-hidden="true" />
           <button
             type="button"
-            className="icon-button"
+            className="icon-button pick-button"
             title={
               delaySeconds > 0
                 ? t("captureNoCopyWithDelay")
@@ -282,35 +299,9 @@ export function CaptureSection({ busy, onBusyChange, onStatus }: Props) {
             disabled={busy || elementTabId === null || delaySeconds > 0}
             onClick={handlePickElement}
           >
-            <Icon name="click" />
+            <Icon name="crop" />
+            <span>{t("captureElementButton")}</span>
           </button>
-        </div>
-      </div>
-      <div className="capture-timer-row capture-row" title={t("captureDelayLabel")}>
-        <span className="capture-scope">
-          <Icon name="clock" />
-          <span className="capture-scope-label">{t("captureDelayTitle")}</span>
-        </span>
-        <div
-          className="capture-delay"
-          role="radiogroup"
-          aria-label={t("captureDelayLabel")}
-        >
-          {[0, ...DELAY_SECONDS].map((seconds) => (
-            <button
-              key={seconds}
-              type="button"
-              role="radio"
-              aria-checked={delaySeconds === seconds}
-              className={`delay-option ${delaySeconds === seconds ? "active" : ""}`}
-              disabled={busy}
-              onClick={() => changeDelay(seconds)}
-            >
-              {seconds === 0
-                ? t("captureDelayNone")
-                : t("captureDelaySeconds", { seconds })}
-            </button>
-          ))}
         </div>
       </div>
     </section>

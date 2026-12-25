@@ -31,6 +31,10 @@ async function fillCustomForm(
   }
 }
 
+/** 見出しの鉛筆を押して、各サイズの編集・削除のボタンを出す。 */
+const showManageButtons = (popup: Page) =>
+  popup.getByRole("button", { name: "Edit or delete custom sizes" }).click()
+
 const addButton = (popup: Page) => popup.getByRole("button", { name: "Add", exact: true })
 const customRow = (popup: Page, name: string) =>
   popup.locator("button.custom-size-apply", { hasText: name })
@@ -59,7 +63,10 @@ test.describe("カスタムサイズ（正常系）", () => {
     await expect.poll(() => getViewportSize(target)).toEqual({ width: 700, height: 500 })
 
     await popup.bringToFront()
-    await popup.getByRole("button", { name: "Delete" }).click()
+    const remove = popup.getByRole("button", { name: "Delete", exact: true })
+    await expect(remove).toHaveCount(0)
+    await showManageButtons(popup)
+    await remove.click()
     await expect(customRow(popup, "My size")).toHaveCount(0)
   })
 
@@ -74,16 +81,16 @@ test.describe("カスタムサイズ（正常系）", () => {
     await expect(name).toHaveValue("Custom 1")
     await fillCustomForm(popup, { width: "640", height: "360" })
     await addButton(popup).click()
-    await expect(customRow(popup, "Custom 1")).toContainText("640×360")
+    await expect(customRow(popup, "Custom 1")).toHaveAttribute("title", /640 x 360/)
 
     await expect(name).toHaveValue("Custom 2")
     await name.fill("")
     await fillCustomForm(popup, { width: "700", height: "400" })
     await addButton(popup).click()
-    await expect(customRow(popup, "Custom 2")).toContainText("700×400")
+    await expect(customRow(popup, "Custom 2")).toHaveAttribute("title", /700 x 400/)
   })
 
-  test("一覧: 名前とサイズを出し、オフセットはツールチップで見る", async ({
+  test("一覧: 名前だけを出し、サイズとオフセットはツールチップで見る", async ({
     openTarget,
     openPopup
   }) => {
@@ -99,8 +106,8 @@ test.describe("カスタムサイズ（正常系）", () => {
     })
     await addButton(popup).click()
     const row = customRow(popup, "Off")
-    await expect(row).toContainText("800×600")
-    await expect(row).not.toContainText("+20")
+    await expect(row).toHaveText("Off")
+    await expect(row).toHaveAttribute("title", /800 x 600/)
     await expect(row).toHaveAttribute("title", /\+20/)
   })
 
@@ -150,13 +157,43 @@ test.describe("カスタムサイズ（正常系）", () => {
     await fillCustomForm(popup, { name: "Before", width: "700", height: "500" })
     await addButton(popup).click()
 
-    await popup.getByRole("button", { name: "Edit" }).click()
-    await expect(popup.getByText("Edit custom size")).toBeVisible()
+    await showManageButtons(popup)
+    await popup.getByRole("button", { name: "Edit", exact: true }).click()
+    await expect(popup.getByText("Edit custom size", { exact: true })).toBeVisible()
     await popup.getByPlaceholder("Name (optional)").fill("After")
     await popup.getByRole("button", { name: "Update" }).click()
 
     await expect(customRow(popup, "After")).toBeVisible()
     await expect(customRow(popup, "Before")).toHaveCount(0)
+  })
+
+  test("鉛筆: キーボードで編集・削除のボタンを出し入れでき、しまうと編集中のフォームも閉じる", async ({
+    openTarget,
+    openPopup
+  }) => {
+    const popup = await openPopup(await openTarget("/"))
+    await popup.getByRole("button", { name: "Viewport-based" }).click()
+    // 登録がないうちは鉛筆を出さない
+    await expect(popup.locator(".custom-size-manage")).toHaveCount(0)
+    await openCustomForm(popup)
+    await fillCustomForm(popup, { name: "One", width: "700", height: "500" })
+    await addButton(popup).click()
+
+    const pencil = popup.locator(".custom-size-manage")
+    const edit = popup.getByRole("button", { name: "Edit", exact: true })
+    await expect(pencil).toHaveAttribute("aria-pressed", "false")
+    await expect(edit).toHaveCount(0)
+    await pencil.focus()
+    await popup.keyboard.press("Enter")
+    await expect(pencil).toHaveAttribute("aria-pressed", "true")
+    await edit.focus()
+    await popup.keyboard.press("Enter")
+    await expect(popup.getByText("Edit custom size", { exact: true })).toBeVisible()
+
+    await pencil.focus()
+    await popup.keyboard.press("Space")
+    await expect(edit).toHaveCount(0)
+    await expect(popup.locator(".custom-size-form")).toHaveCount(0)
   })
 
   test("再読み込みしてもカスタムサイズが保持される（storage 永続化）", async ({

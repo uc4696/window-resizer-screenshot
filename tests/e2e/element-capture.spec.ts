@@ -198,9 +198,9 @@ test.describe("ページの一部（要素）を選んで撮影", () => {
     const popup = await openPopup(await openTarget("/element"))
     const button = popup.getByRole("button", { name: PICK_ELEMENT })
     await expect(button).toBeEnabled()
-    await popup.getByRole("radio", { name: "3s" }).click()
+    await popup.locator(".delay-select").selectOption("3")
     await expect(button).toBeDisabled()
-    await popup.getByRole("radio", { name: "Off" }).click()
+    await popup.locator(".delay-select").selectOption("0")
   })
 })
 
