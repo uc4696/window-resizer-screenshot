@@ -32,10 +32,10 @@ export const en = {
   captureElementLabel: "Part of page",
   captureElementButton: "Pick & capture",
   captureElementPick:
-    "Click a part of the page (a box, card, table and so on) to capture just that part",
+    "Click a part of the page (a box, card, table and so on) or drag over an area to capture just that part",
   captureElementUnavailable: "Parts of this page cannot be picked",
   elementPickerBanner:
-    "Click the part to capture. ↑ / ↓ for outer / inner (Esc to cancel)",
+    "Click the part to capture, or drag to select an area. ↑ / ↓ for outer / inner (Esc to cancel)",
   pickerBanner: "Click the area to capture (Esc to cancel)",
   pickerContent: "content {height}px",
   pickerSave: "Download",
@@ -118,14 +118,14 @@ export const en = {
     "Name of the folder created under your Downloads folder (e.g. Downloads/Captures/...).",
   imageFormatLabel: "Default screenshot format",
   imageFormatHint:
-    "Format used when downloading screenshots. Copying to the clipboard always uses PNG.",
+    "Format used when downloading screenshots. Copying to the clipboard always uses PNG. PDF puts the image on one long page (very long pages are split); its text cannot be selected or searched.",
   scrollAreaFrameLabel: "Capturing a scrollable area",
   scrollAreaFrameHint:
     "On pages where only an inner area scrolls, the full-page screenshot captures just that area. When enabled, the surrounding frame of the first screen (header, sidebar, etc.) is kept and the part below the area is appended at the end. The sidebar is not extended, so it appears only for the first screen.",
   scrollAreaFrameCheckbox: "Include the surrounding frame and the part below the area",
   pickPaddingLabel: "Margin around a chosen part",
   pickPaddingHint:
-    "When you choose a part of the page or a scrollable area, the screenshot is widened by this many px on every side (0 to {max}). It stops at the edges of the page and the screen.",
+    "When you choose a part of the page or a scrollable area, the screenshot is widened by this many px on every side (0 to {max}). It stops at the edges of the page and the screen. It is not added to an area selected by dragging.",
   keepOnScreenLabel: "Keeping the window on screen",
   keepOnScreenHint:
     "When a resize would push the window off the screen, it is moved just enough to stay on the screen; the size does not change. A window larger than the screen is aligned to the top right so the toolbar icons stay reachable. Turn this off if you want a window to span several monitors.",
@@ -148,6 +148,19 @@ export const en = {
     "You can set separate correction values (px) for each preset in window-based and viewport-based modes. Leaving both fields empty removes the correction for that mode.",
   offsetWidthShort: "Width offset",
   offsetHeightShort: "Height offset",
+  transferLabel: "Export and import settings",
+  transferHint:
+    "Saves your custom sizes, preset offsets and settings to a file (JSON), so you can move them to another computer or share them. Importing replaces what you have now.",
+  transferShortcutsHint:
+    "The keys assigned to keyboard shortcuts are not included, because Chrome manages them. Assign them again on Chrome's shortcuts page. The storage area (local / sync) is not included either.",
+  transferExport: "Export",
+  transferImport: "Import",
+  transferExported: "Exported to your Downloads folder.",
+  transferImported: "Settings have been imported.",
+  transferConfirm:
+    "Replace the current settings with this file?\n\n{file}\n\nCustom sizes: {sizesNow} -> {sizes}\nPresets with an offset: {offsetsNow} -> {offsets}\nOther settings (language, theme, save folder, screenshots and more) are replaced too.\n\nThis cannot be undone. To keep the current settings, cancel and export them first.",
+  transferConfirmSync:
+    "Custom sizes are saved to sync, so they are also replaced on your other devices.",
   resetLabel: "Factory reset (initialize settings)",
   resetHint:
     "Restores the save folder name, screenshot format, scrollable area capture setting, storage area, language, custom sizes and preset offsets to their defaults.",
@@ -166,6 +179,12 @@ export const en = {
     "Width and height must not exceed the current display resolution ({width}x{height}).",
   errOffsetNumeric: "Offset values must be numbers.",
   errOffsetInteger: "Offset values must be integers.",
+  errImportNotSettings:
+    "This is not a settings file of this extension, or it is damaged. Nothing was changed.",
+  errImportVersion:
+    "This file was made by a version that this extension does not support. Update the extension and try again. Nothing was changed.",
+  errImportInvalid: "The file has an invalid value ({field}). Nothing was changed.",
+  errImportFailed: "Could not import the settings. Nothing was changed. ({message})",
   errOffsetRange: "Offset values must be between -500px and 500px.",
   errWindowInfo: "Could not get the current window information.",
   errNoActiveTab: "No active tab was found.",

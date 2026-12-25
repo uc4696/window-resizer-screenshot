@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, type ChangeEvent } from "react"
 
 import { SupportLink } from "~components/SupportLink"
 import { COMMAND_NAMES, parseCommand } from "~lib/commands"
@@ -8,19 +8,30 @@ import {
   MAX_PICK_PADDING,
   PRESET_GROUPS
 } from "~lib/constants"
+import { buildSettingsFilename } from "~lib/filename"
 import { LANGUAGE_NATIVE_NAMES, setLanguage } from "~lib/i18n"
 import { I18nProvider, useI18n } from "~lib/i18n/useI18n"
 import { validateOffset } from "~lib/resize"
 import {
+  buildSettingsFile,
+  countPresetOffsets,
+  MAX_SETTINGS_FILE_BYTES,
+  parseSettingsFile,
+  type SettingsFileError
+} from "~lib/settings-file"
+import {
   getCustomSizes,
+  getPortableData,
   getPresetOffsets,
   getSettings,
   migrateCustomSizes,
   normalizePickPadding,
   removePresetOffset,
+  replacePortableData,
   resetAllSettings,
   setPresetOffset,
   setSettings,
+  SETTINGS_FILE_RULES,
   type Settings
 } from "~lib/storage"
 import { applyTheme, initTheme } from "~lib/theme"
@@ -40,6 +51,14 @@ initTheme()
 /** 「設定を保存しました」を出しておく時間（ms）。 */
 const SAVED_TOAST_MS = 2000
 
+/** 画面に出す形式の名前。 */
+const IMAGE_FORMAT_NAMES: Record<ImageFormat, string> = {
+  png: "PNG",
+  webp: "WebP",
+  jpeg: "JPEG",
+  pdf: "PDF"
+}
+
 const OFFSET_MODES: { mode: SizeMode; labelKey: "modeWindow" | "modeViewport" }[] = [
   { mode: "window", labelKey: "modeWindow" },
   { mode: "viewport", labelKey: "modeViewport" }
@@ -48,6 +67,23 @@ const OFFSET_MODES: { mode: SizeMode; labelKey: "modeWindow" | "modeViewport" }[
 /** オフセット入力・エラー状態のキー（プリセットID × モード）。 */
 function offsetKey(presetId: string, mode: SizeMode): string {
   return `${presetId}:${mode}`
+}
+
+/** 保存済みのオフセットを、入力欄の文字にする（なければ空）。 */
+function toOffsetInputs(
+  offsets: Record<string, PresetModeOffsets>
+): Record<string, { w: string; h: string }> {
+  const inputs: Record<string, { w: string; h: string }> = {}
+  for (const preset of PRESET_GROUPS.flatMap((g) => g.presets)) {
+    for (const { mode } of OFFSET_MODES) {
+      const o = offsets[preset.id]?.[mode]
+      inputs[offsetKey(preset.id, mode)] = {
+        w: o ? String(o.offsetWidth) : "",
+        h: o ? String(o.offsetHeight) : ""
+      }
+    }
+  }
+  return inputs
 }
 
 function OptionsContent() {
@@ -65,6 +101,12 @@ function OptionsContent() {
   >({})
   const [offsetErrors, setOffsetErrors] = useState<Record<string, string>>({})
   const [resetDone, setResetDone] = useState(false)
+  /** 書き出し・読み込みの結果（エラーは赤で出す）。 */
+  const [transferResult, setTransferResult] = useState<{
+    message: string
+    isError: boolean
+  } | null>(null)
+  const importInputRef = useRef<HTMLInputElement>(null)
   const [commands, setCommands] = useState<chrome.commands.Command[]>([])
   const [customSizes, setCustomSizes] = useState<CustomSize[]>([])
 
@@ -84,17 +126,7 @@ function OptionsContent() {
       setSettingsState(s)
       setPickPaddingInput(String(s.pickPadding))
       setPresetOffsets(offsets)
-      const inputs: Record<string, { w: string; h: string }> = {}
-      for (const preset of PRESET_GROUPS.flatMap((g) => g.presets)) {
-        for (const { mode } of OFFSET_MODES) {
-          const o = offsets[preset.id]?.[mode]
-          inputs[offsetKey(preset.id, mode)] = {
-            w: o ? String(o.offsetWidth) : "",
-            h: o ? String(o.offsetHeight) : ""
-          }
-        }
-      }
-      setOffsetInputs(inputs)
+      setOffsetInputs(toOffsetInputs(offsets))
       setLoading(false)
     })
   }, [])
@@ -203,6 +235,76 @@ function OptionsContent() {
     setSaved(true)
   }
 
+  /** 保存済みの設定を JSON のファイルにしてダウンロードする（ページ内のリンクなので権限は使わない）。 */
+  async function handleExport() {
+    const text = buildSettingsFile(await getPortableData())
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = buildSettingsFilename()
+    link.click()
+    // すぐ消すとダウンロードが始まらないことがあるので、少し待つ
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    setTransferResult({ message: t("transferExported"), isError: false })
+  }
+
+  function importErrorMessage(error: SettingsFileError): string {
+    if (error.reason === "invalid") return t("errImportInvalid", { field: error.field })
+    return t(error.reason === "version" ? "errImportVersion" : "errImportNotSettings")
+  }
+
+  /** ファイルを検証し、件数を見せて確認を取ってから、今の設定を置き換える。 */
+  async function handleImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // 同じファイルを選び直しても change が起きるように、空に戻しておく
+    event.target.value = ""
+    if (!file) return
+    setTransferResult(null)
+    try {
+      const parsed =
+        file.size > MAX_SETTINGS_FILE_BYTES
+          ? { ok: false as const, error: { reason: "not-settings" as const } }
+          : parseSettingsFile(await file.text(), SETTINGS_FILE_RULES)
+      if (!parsed.ok) {
+        setTransferResult({ message: importErrorMessage(parsed.error), isError: true })
+        return
+      }
+      const { data } = parsed
+      const current = await getPortableData()
+      const summary = t("transferConfirm", {
+        file: file.name,
+        sizesNow: current.customSizes.length,
+        sizes: data.customSizes.length,
+        offsetsNow: countPresetOffsets(current.presetOffsets),
+        offsets: countPresetOffsets(data.presetOffsets)
+      })
+      const isSync = settings.storageArea === "sync"
+      const confirmed = window.confirm(
+        isSync ? `${summary}\n\n${t("transferConfirmSync")}` : summary
+      )
+      if (!confirmed) return
+
+      await replacePortableData(data)
+      const [s, offsets, sizes] = await Promise.all([
+        getSettings(),
+        getPresetOffsets(),
+        getCustomSizes()
+      ])
+      setLanguage(s.language)
+      applyTheme(s.theme)
+      setSettingsState(s)
+      setPickPaddingInput(String(s.pickPadding))
+      setPresetOffsets(offsets)
+      setOffsetInputs(toOffsetInputs(offsets))
+      setOffsetErrors({})
+      setCustomSizes(sizes)
+      setTransferResult({ message: t("transferImported"), isError: false })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      setTransferResult({ message: t("errImportFailed", { message }), isError: true })
+    }
+  }
+
   async function handleFactoryReset() {
     const confirmed = window.confirm(t("resetConfirm"))
     if (!confirmed) return
@@ -293,7 +395,7 @@ function OptionsContent() {
                 checked={settings.imageFormat === format}
                 onChange={() => handleImageFormatChange(format)}
               />
-              {format === "jpeg" ? "JPEG" : format === "webp" ? "WebP" : "PNG"}
+              {IMAGE_FORMAT_NAMES[format]}
             </label>
           ))}
         </div>
@@ -485,6 +587,39 @@ function OptionsContent() {
             ))}
           </div>
         ))}
+      </section>
+
+      <section className="options-section" id="transfer">
+        <label className="options-label">{t("transferLabel")}</label>
+        <p className="options-hint">{t("transferHint")}</p>
+        <p className="options-hint">{t("transferShortcutsHint")}</p>
+        <div className="transfer-buttons">
+          <button type="button" className="options-primary-button" onClick={handleExport}>
+            {t("transferExport")}
+          </button>
+          <button
+            type="button"
+            className="options-primary-button"
+            onClick={() => importInputRef.current?.click()}
+          >
+            {t("transferImport")}
+          </button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={handleImport}
+          />
+        </div>
+        {transferResult && (
+          <p
+            className={`transfer-result ${transferResult.isError ? "error-text" : ""}`}
+            role={transferResult.isError ? "alert" : "status"}
+          >
+            {transferResult.message}
+          </p>
+        )}
       </section>
 
       <section className="options-section options-danger-section">

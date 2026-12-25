@@ -29,10 +29,10 @@ export const ja: Record<MessageKey, string> = {
   captureElementLabel: "ページの一部",
   captureElementButton: "選んで撮る",
   captureElementPick:
-    "ページの一部（枠・カード・表など）をクリックで選んで、その部分だけを撮影します",
+    "ページの一部（枠・カード・表など）をクリックで選ぶか、ドラッグで範囲を囲んで、その部分だけを撮影します",
   captureElementUnavailable: "このページでは一部を選べません",
   elementPickerBanner:
-    "撮影する部分をクリック。↑ / ↓ で外側 / 内側へ（Esc でキャンセル）",
+    "撮影する部分をクリック、またはドラッグで範囲を囲む。↑ / ↓ で外側 / 内側へ（Esc でキャンセル）",
   pickerBanner: "撮影するスクロール付きの部分をクリック（Esc でキャンセル）",
   pickerContent: "内容 {height}px",
   pickerSave: "ダウンロード",
@@ -115,14 +115,14 @@ export const ja: Record<MessageKey, string> = {
     "ダウンロードフォルダ配下に作成されるフォルダ名です（例: Downloads/Captures/...）。",
   imageFormatLabel: "スクリーンショットの既定形式",
   imageFormatHint:
-    "ダウンロード保存時の形式です。クリップボードへのコピーは常にPNG形式になります。",
+    "ダウンロード保存時の形式です。クリップボードへのコピーは常にPNG形式になります。PDF は画像を1枚の長いページに入れます（とても長いページは分割します）。文字の選択や検索はできません。",
   scrollAreaFrameLabel: "スクロール付きの部分の撮影",
   scrollAreaFrameHint:
     "内側だけがスクロールするページでは、ページ全体の撮影はスクロール付きの部分だけを撮ります。有効にすると、最初の1画面の外枠（ヘッダー・サイドバー等）を残し、その下にある部分を最後に付け足します。サイドバー等は伸びないため、最初の1画面分だけが写ります。",
   scrollAreaFrameCheckbox: "外枠とその下の部分も含める",
   pickPaddingLabel: "選んだ部分の周りの余白",
   pickPaddingHint:
-    "ページの一部やスクロール付きの部分を選んで撮るとき、上下左右をこの px だけ広げて撮ります（0〜{max}）。ページの端と画面の端で止まります。",
+    "ページの一部やスクロール付きの部分を選んで撮るとき、上下左右をこの px だけ広げて撮ります（0〜{max}）。ページの端と画面の端で止まります。ドラッグで囲んだ範囲には足しません。",
   keepOnScreenLabel: "ウィンドウを画面内に収める",
   keepOnScreenHint:
     "リサイズで画面からはみ出すときは、サイズはそのままで、はみ出す分だけ位置をずらします。画面より大きいサイズは、ツールバーのアイコンに触れるよう右上に合わせます。複数のモニターにまたがって使うときはオフにしてください。",
@@ -145,6 +145,19 @@ export const ja: Record<MessageKey, string> = {
     "各プリセットに、ウィンドウ基準／ビューポート基準それぞれ個別の補正値（px）を設定できます。両方を空欄にすると、そのモードは補正なしになります。",
   offsetWidthShort: "幅補正",
   offsetHeightShort: "高さ補正",
+  transferLabel: "設定の書き出し・読み込み",
+  transferHint:
+    "カスタムサイズ・プリセットのオフセット・設定をファイル（JSON）に保存します。別のパソコンへ移したり、ほかの人と共有したりできます。読み込むと、今の内容は置き換わります。",
+  transferShortcutsHint:
+    "ショートカットのキーの割り当ては Chrome が管理しているため、含まれません。Chrome のショートカットの画面で割り当て直してください。ストレージ領域（local / sync）の選択も含まれません。",
+  transferExport: "書き出す",
+  transferImport: "読み込む",
+  transferExported: "ダウンロードフォルダに書き出しました。",
+  transferImported: "設定を読み込みました。",
+  transferConfirm:
+    "今の設定を、このファイルの内容に置き換えますか？\n\n{file}\n\nカスタムサイズ: {sizesNow} 件 → {sizes} 件\nオフセットのあるプリセット: {offsetsNow} 件 → {offsets} 件\nそのほかの設定（言語・テーマ・保存先フォルダ・撮影など）も置き換わります。\n\nこの操作は取り消せません。今の設定を残したいときは、キャンセルして先に書き出してください。",
+  transferConfirmSync:
+    "カスタムサイズは sync に保存しているため、ほかの端末の分も置き換わります。",
   resetLabel: "ファクトリーリセット（設定の初期化）",
   resetHint:
     "保存先フォルダ名・スクリーンショット形式・スクロール付きの部分の撮影設定・ストレージ領域・言語・カスタムサイズ・プリセットのオフセットをすべて初期状態に戻します。",
@@ -163,6 +176,13 @@ export const ja: Record<MessageKey, string> = {
     "幅・高さは現在のディスプレイ解像度 ({width}x{height}) 以下で指定してください。",
   errOffsetNumeric: "オフセット値には数値を入力してください。",
   errOffsetInteger: "オフセット値は整数で入力してください。",
+  errImportNotSettings:
+    "この拡張機能の設定ファイルではないか、壊れています。今の設定は変えていません。",
+  errImportVersion:
+    "対応していない版のファイルです。拡張機能を更新してから、もう一度試してください。今の設定は変えていません。",
+  errImportInvalid:
+    "ファイルに正しくない値があります（{field}）。今の設定は変えていません。",
+  errImportFailed: "設定を読み込めませんでした。今の設定は変えていません。（{message}）",
   errOffsetRange: "オフセット値は -500px 〜 500px の範囲で指定してください。",
   errWindowInfo: "現在のウィンドウ情報を取得できませんでした。",
   errNoActiveTab: "アクティブなタブが見つかりませんでした。",

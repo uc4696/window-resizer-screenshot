@@ -15,15 +15,16 @@ A Chrome extension (Manifest V3 / Plasmo framework) that resizes the window or v
 - Add, edit and delete custom sizes (a correction offset can be specified in window-based mode). The list shows up to four sizes right below the templates, and the rest can be expanded. The pencil next to its heading shows the edit and delete buttons, and the + opens the add form. The name has a default value, and a button fills in the current size
 - Popup UI opened from the toolbar icon (theme selectable in the settings: light, dark or follow the browser)
 - Screenshots of the visible tab or the full page (scrolling capture + stitching)
-- Saved into the `Captures` folder under Downloads (the folder name can be changed). The format is selectable in the settings: PNG (default) / WebP / JPEG
+- Saved into the `Captures` folder under Downloads (the folder name can be changed). The format is selectable in the settings: PNG (default) / WebP / JPEG / PDF
 - Copy screenshots to the clipboard (PNG only)
 - Icon-button UI with Tabler Icons (Visible area / Full page rows x Download / Copy, plus area selection on the Full page row, and a row below for choosing a part of the page)
 - Choose a scrollable area on the page to capture (candidates are highlighted, and the clicked area can be saved or copied)
-- Choose a part of the page (an element such as a box, card or table) and capture just that part (parts taller than the screen are scrolled and stitched)
+- Choose a part of the page (an element such as a box, card or table) and capture just that part (parts taller than the screen are scrolled and stitched), or drag over an area to capture it
 - Delay timer for screenshots (3, 5 or 10 seconds; for menus that appear on hover)
 - Keyboard shortcuts (resizing to presets and 5 custom size slots, and each kind of screenshot). No keys are assigned by default; assign only the ones you want at `chrome://extensions/shortcuts`
 - Share buttons for social networks (X, Facebook, LINE, Threads, Bluesky, LinkedIn and Reddit; they open the post screen)
 - Local / sync storage switching via `@plasmohq/storage`
+- Export settings, custom sizes and preset offsets to a file (JSON), and import them
 - Factory reset that restores settings, custom sizes and preset offsets to their defaults
 - Multilingual UI (Japanese / English). Choose "Auto / 日本語 / English" under "Language" on the Options page ("Auto" follows the browser UI language; anything other than Japanese falls back to English)
 
@@ -88,7 +89,9 @@ The project uses Plasmo's [src directory](https://docs.plasmo.com/framework/cust
 │       ├── storage.ts              # Settings/data management with local/sync switching
 │       ├── offset.ts               # Offset (correction value) calculation
 │       ├── resize.ts               # Window / viewport resizing and validation
-│       ├── screenshot.ts           # Visible Tab / Full Page screenshot capture (PNG/WebP/JPEG output)
+│       ├── screenshot.ts           # Visible Tab / Full Page screenshot capture (PNG/WebP/JPEG/PDF output)
+│       ├── pdf.ts                  # Builds a PDF that contains the image
+│       ├── settings-file.ts        # Builds and validates the settings export file
 │       ├── share.ts                # Builds the URLs of the social networks' post screens
 │       ├── review-prompt.ts        # When to show the rating request, and its state
 │       ├── theme.ts                # Applies the theme (light, dark or follow the browser)
@@ -223,7 +226,9 @@ The extension is loaded into a real browser with Playwright and Chrome for Testi
 - "Full page" also works on layouts where the page itself does not scroll and only an inner area does (common in business systems and admin dashboards). If a scrollable area covers at least 70% of the viewport, only its content is captured to the end and stitched vertically (if there are only smaller areas, nothing is extended and you get one screen of the visible area). When "Include the surrounding frame and the part below the area" is enabled in the settings, the frame of the first screen (header, sidebar, etc.) is kept and the part below the area is appended at the end. The sidebar is not extended, so it appears only for the first screen.
 - The select button on the Full page row (enabled only on pages with a scrollable area) highlights the scrollable areas on the page, and you can save or copy the one you click. Press Esc to cancel. Copy is not offered on pages where the clipboard is unavailable, such as http pages. Areas inside cross-origin iframes and areas scrolled by custom JavaScript cannot be chosen.
 - The select button on the "Part of page" row highlights the element under the cursor (a box, card, table and so on), and you can save or copy just the part you click. Press ↑ to move to the outer (parent) element and ↓ to go back inward. While choosing, the mouse wheel still scrolls the page and scrollable areas, and the page does not react to clicks or hovering. Parts taller than the screen are captured by scrolling the page and stitching, and fixed elements outside the part, such as fixed headers, are left out. Anything that extends past the right edge of the screen is not captured. An iframe can be chosen as a whole, but elements inside an iframe cannot. For an element inside a scrollable area that is longer than that area, only the visible part is captured. The image size is the size of the part in CSS px.
-- With "Margin around a chosen part" on the settings page (0 to 50 px, default 0), choosing a part of the page or a scrollable area widens the screenshot by that many px on every side. It stops at the edges of the page and the screen. For a scrollable area, the left and right margins continue to the bottom, and the top and bottom margins are taken from the first screen. It does not apply when "Include the surrounding frame and the part below the area" is enabled, or to full-page captures made without the select button.
+- Dragging while choosing a "Part of page" lets you save or copy the rectangle you drew. Only what is visible on the screen can be selected, and fixed headers and the like are captured as they appear. While you drag, the size of the resulting image (px) is shown. A drag less than 8 px wide or high is treated as a click. Press Esc to cancel.
+- With "Margin around a chosen part" on the settings page (0 to 50 px, default 0), choosing a part of the page or a scrollable area widens the screenshot by that many px on every side. It stops at the edges of the page and the screen. For a scrollable area, the left and right margins continue to the bottom, and the top and bottom margins are taken from the first screen. It does not apply when "Include the surrounding frame and the part below the area" is enabled, to full-page captures made without the select button, or to an area selected by dragging.
+- With PDF as the format, the image is placed on one long page without loss of quality. Only when it is taller than 19,200 px is it split into pages of equal height. Because it is an image, its text cannot be selected or searched. Files get large for pages with many photos. Copying always uses PNG.
 - Choosing 3, 5 or 10 seconds with the timer in the screenshot section takes the screenshot that long after the download button is pressed. The popup closes right away, so you can interact with the page in the meantime to bring up hover menus and the like. The remaining seconds appear on the toolbar icon's badge. Copying, area selection and choosing a part of the page are not available with the timer because the popup closes while waiting. If you switch to another tab while waiting, no screenshot is taken (shown with `!`). The timer choice stays until you set it back to "Off".
 - When you press a download button, the popup closes right away and the result is shown as a badge on the toolbar icon (`...` while capturing, `OK` on success, `!` on failure). For copy, the popup closes after the image has been written to the clipboard.
 
@@ -257,6 +262,11 @@ The extension is loaded into a real browser with Playwright and Chrome for Testi
 - The popup does not open, so results appear as a badge on the toolbar icon (success `OK` / failure `!`). On failure, the reason is shown in the icon's tooltip while the badge is visible.
 - `activeTab` is also granted by a shortcut, so no extra permissions are needed. Scripts cannot be injected into special pages such as `chrome://`, so only downloading the visible area works there.
 - Copying writes to the clipboard from the page, so it works only on `https` pages and `localhost`.
+
+### 9. Exporting and importing settings
+- "Export and import settings" on the settings page saves your custom sizes, preset offsets and settings to a JSON file, which you can import elsewhere. Importing shows a confirmation with the number of items, and then replaces what you have now.
+- Files that are damaged, made in an unsupported version of the format, or contain out-of-range values are not imported, and your current settings stay as they are.
+- Keys assigned to keyboard shortcuts are not included because Chrome manages them. Assign them at `chrome://extensions/shortcuts` after importing. The choice of storage area for custom sizes (local / sync) is not included either. If your storage area is sync, importing also replaces the custom sizes on your other devices.
 
 ## Versioning and changelog
 

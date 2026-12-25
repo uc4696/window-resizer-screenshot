@@ -1,20 +1,22 @@
 import type { ImageFormat, PresetGroup, SizePreset, ThemeSetting } from "./types"
 
 /** 選択可能なスクリーンショット形式（表示順）。 */
-export const IMAGE_FORMATS: ImageFormat[] = ["png", "webp", "jpeg"]
+export const IMAGE_FORMATS: ImageFormat[] = ["png", "webp", "jpeg", "pdf"]
 
 /** 形式ごとの MIME タイプ。 */
 export const IMAGE_MIME_TYPES: Record<ImageFormat, string> = {
   png: "image/png",
   webp: "image/webp",
-  jpeg: "image/jpeg"
+  jpeg: "image/jpeg",
+  pdf: "application/pdf"
 }
 
 /** 形式ごとのファイル拡張子。 */
 export const IMAGE_EXTENSIONS: Record<ImageFormat, string> = {
   png: "png",
   webp: "webp",
-  jpeg: "jpg"
+  jpeg: "jpg",
+  pdf: "pdf"
 }
 
 /** Chrome ウェブストアの拡張機能ページ（X共有の投稿に使用）。 */

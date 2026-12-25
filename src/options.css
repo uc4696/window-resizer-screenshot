@@ -200,6 +200,11 @@ select {
   width: 80px;
 }
 
+/* 空のときに出す「高さ補正」「Height offset」の右端が切れない幅 */
+.offset-preset-row .wh-input {
+  width: 136px;
+}
+
 .offset-preset-group {
   margin-bottom: 14px;
 }
@@ -252,10 +257,20 @@ select {
   background-color: var(--accent-color-hover);
 }
 
+.transfer-buttons {
+  display: flex;
+  gap: 8px;
+}
+
 .error-text {
   font-size: 12px;
   color: #dc2626;
   margin: 2px 0;
+}
+
+.transfer-result {
+  font-size: 12px;
+  margin: 10px 0 0 0;
 }
 
 .options-danger-section {
