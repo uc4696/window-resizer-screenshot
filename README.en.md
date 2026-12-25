@@ -2,7 +2,7 @@
 
 [日本語](README.md) | **English**
 
-> **Current version: `1.0.0`**
+> **Current version: `1.2.0`**
 
 A Chrome extension (Manifest V3 / Plasmo framework) that resizes the window or viewport to a preset or custom size, and captures screenshots of the visible area or the full page and downloads them.
 
@@ -156,7 +156,7 @@ The project uses Plasmo's [src directory](https://docs.plasmo.com/framework/cust
   npm run package
   ```
 
-  This generates `build/chrome-mv3-prod.zip`. When distributing it, rename the file by adding `-v<version>`, for example `window-resizer-screenshot-v1.0.0.zip`.
+  This generates `build/chrome-mv3-prod.zip`. When distributing it, rename the file by adding `-v<version>`, for example `window-resizer-screenshot-v1.2.0.zip`.
 
 - Format and lint the code:
 
@@ -270,10 +270,11 @@ The extension is loaded into a real browser with Playwright and Chrome for Testi
 
 ## Versioning and changelog
 
-Because of a Plasmo constraint, the `version` field of `package.json` is managed strictly as three dot-separated integers (MAJOR.MINOR.PATCH) (current: `1.1.0`). Version 1.0.0 is the first stable release. The 0.x betas were marked in the distributable ZIP file name, the README and Git tags (for example, `window-resizer-screenshot-v0.2.1-beta.2.zip`).
+Because of a Plasmo constraint, the `version` field of `package.json` is managed strictly as three dot-separated integers (MAJOR.MINOR.PATCH) (current: `1.2.0`). Version 1.0.0 is the first stable release. The 0.x betas were marked in the distributable ZIP file name, the README and Git tags (for example, `window-resizer-screenshot-v0.2.1-beta.2.zip`).
 
 | Version | Release date | Summary |
 |---|---|---|
+| 1.2.0 | 2026-12-25 | Added capturing an area by dragging (from the "Pick & capture" button on the "Part of page" row; only what is visible on the screen), saving as PDF (the image goes on one long page without quality loss, split only when taller than 19,200 px; text cannot be selected or searched), and exporting and importing the settings, custom sizes and preset offsets as a file (JSON). The popup is now arranged in two boxes, resizing and capturing, and takes less height; it shows up to four custom sizes and the rest can be expanded. The timer moved to a menu next to the heading, and the share buttons were gathered into one. The font is now Noto Sans JP (the previous fonts are used where it is not installed). Fixed clipped text in the offset fields of the settings page. No new permissions |
 | 1.1.0 | 2026-11-30 | Added choosing a part of the page (an element such as a box, card or table) and capturing just that part (the "Part of page" row in the screenshot section, and a keyboard shortcut). Parts taller than the screen are scrolled and stitched, and fixed headers are left out. Added "Margin around a chosen part" to the settings, which widens a chosen part (including a scrollable area) by the given px on every side. No new permissions |
 | 1.0.0 | 2026-11-06 | First stable release. The size set with viewport-based resizing is now the size of the captured image (with a fractional display scale, the window position is aligned and the size corrected; any error is 1 px larger and trimmed from the image). Resizing no longer changes the zoom, and the reset to 100% and its confirmation setting were removed. The 16:9 presets are now HD / WXGA / HD+ / FHD (WQHD and 4K were removed). Added keyboard shortcuts, a delayed capture timer (3, 5 or 10 seconds), keeping the window on screen, a store rating request and a theme setting. Sharing now covers 7 services. Sizes larger than the display (including the window frame for viewport-based sizes) cannot be selected. The popup was redesigned with a flat look, custom sizes are easier to enter, and the settings page saves as you change it. Fixed lines at the seams and a wrong image height in full-page captures of zoomed pages. |
 | 0.4.0 (beta.1) | 2026-10-31 | Resizing a page whose zoom is not 100% no longer ends up at an unintended size (after confirmation, the zoom is reset to 100% before resizing). Added the "Ask for confirmation before resetting the zoom" setting (on by default). Made the toolbar icon color stronger because it was faint in light mode |

@@ -20,8 +20,8 @@ p{margin-top:12px;font-size:13.5px;line-height:1.5;font-weight:600;opacity:.95}
 <div class="shot"><img id="pop"></div>
 <script>
 const lang=new URLSearchParams(location.search).get("lang")
-const T={ja:{copy:"指定サイズにリサイズして、<br>そのままスクリーンショット",chips:["ページ全体","範囲選択","PNG / WebP / JPEG"]},
- en:{copy:"Resize to an exact size,<br>then capture the page.",chips:["Full page","Pick an area","PNG / WebP / JPEG"]}}[lang]
+const T={ja:{copy:"指定サイズにリサイズして、<br>そのままスクリーンショット",chips:["ページ全体","ドラッグで範囲","PNG / WebP / JPEG / PDF"]},
+ en:{copy:"Resize to an exact size,<br>then capture the page.",chips:["Full page","Drag an area","PNG / WebP / JPEG / PDF"]}}[lang]
 copy.innerHTML=T.copy;chips.innerHTML=T.chips.map(c=>`<span class="chip">${c}</span>`).join("")
-pop.src=`popup-${lang}-light.png`
+pop.src=`popup-${lang}.png`
 </script></body></html>
